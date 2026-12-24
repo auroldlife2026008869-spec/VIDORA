@@ -1,0 +1,2793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>VIDORA — Free TikTok Video & MP3 Downloader Without Watermark</title>
+  <meta name="description" content="Download TikTok videos without watermark in HD MP4 or extract high-quality MP3 audio for free using VIDORA Winter Frost Engine. Fast, secure, no login required on Android, iPhone, and PC." />
+  <meta name="keywords" content="TikTok video downloader, download TikTok without watermark, TikTok MP3 downloader, TikTok HD saver, VIDORA downloader" />
+  <meta name="author" content="Yuji Itadori" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:title" content="VIDORA — Clean & Watermark-Free TikTok Video Downloader" />
+  <meta property="og:description" content="Save TikTok HD videos without watermark and MP3 audio tracks directly to your device gallery in seconds." />
+  <meta property="og:type" content="website" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "VIDORA TikTok Downloader",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Android, iOS, Windows, macOS",
+    "description": "Free online TikTok video downloader without watermark in HD MP4 and MP3 audio formats.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "creator": {
+      "@type": "Person",
+      "name": "Yuji Itadori",
+      "email": "auroldlife2027008869.1@gmail.com"
+    }
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg-main: #0F172A;
+      --bg-deep: #0B1120;
+      --bg-card: rgba(23, 33, 54, 0.72);
+      --bg-elevated: rgba(30, 41, 59, 0.88);
+      --border-frost: rgba(186, 230, 253, 0.25);
+      --border-frost-strong: rgba(125, 211, 252, 0.5);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+
+      --ice-white: #F0F9FF;
+      --ice-cyan: #38BDF8;
+      --frost-blue: #7DD3FC;
+      --winter-glow: rgba(56, 189, 248, 0.28);
+
+      --gold-primary: #FFD700;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-full: 9999px;
+      --transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-main);
+      background-image:
+        radial-gradient(ellipse at top center, rgba(56, 189, 248, 0.16) 0%, transparent 55%),
+        radial-gradient(ellipse at bottom left, rgba(103, 232, 249, 0.08) 0%, transparent 50%),
+        linear-gradient(180deg, #0B1120 0%, #131E33 50%, #0F172A 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .frost-mist-top {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 160px;
+      background: linear-gradient(180deg, rgba(186, 230, 253, 0.08) 0%, transparent 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .aurora-1, .aurora-2 {
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .aurora-1 {
+      top: -120px;
+      left: 10%;
+      width: 480px;
+      height: 480px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, rgba(103, 232, 249, 0.05) 45%, transparent 70%);
+      filter: blur(80px);
+      animation: auroraDrift 14s ease-in-out infinite alternate;
+    }
+
+    .aurora-2 {
+      top: 180px;
+      right: -60px;
+      width: 520px;
+      height: 520px;
+      background: radial-gradient(circle, rgba(125, 211, 252, 0.14) 0%, rgba(59, 130, 246, 0.05) 50%, transparent 70%);
+      filter: blur(95px);
+      animation: auroraDrift 18s ease-in-out infinite alternate-reverse;
+    }
+
+    @keyframes auroraDrift {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-35px, 30px) scale(1.12); }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* NAVBAR */
+    .navbar {
+      position: sticky;
+      top: 0;
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      background: rgba(15, 23, 42, 0.78);
+      border-bottom: 1px solid var(--border-frost);
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.25), inset 0 -1px 0 rgba(186, 230, 253, 0.1);
+      z-index: 1000;
+    }
+
+    .nav-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: -0.4px;
+      cursor: pointer;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .brand-icon-box {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #E0F2FE 0%, #38BDF8 45%, #0284C7 100%);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+    }
+
+    .brand-icon-box svg {
+      width: 21px;
+      height: 21px;
+      fill: #0F172A;
+    }
+
+    .brand-name {
+      color: var(--ice-white);
+      letter-spacing: 0.5px;
+    }
+
+    .brand-name span {
+      background: linear-gradient(135deg, #BAE6FD 0%, #38BDF8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .complain-nav-btn {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2) 0%, rgba(14, 165, 233, 0.35) 100%);
+      color: #FFFFFF;
+      border: 1px solid var(--border-frost-strong);
+      padding: 9px 18px;
+      border-radius: var(--radius-full);
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: var(--transition);
+      box-shadow: 0 4px 18px rgba(56, 189, 248, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      flex-shrink: 0;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .complain-nav-btn:hover {
+        background: linear-gradient(135deg, #38BDF8 0%, #0284C7 100%);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 22px rgba(56, 189, 248, 0.45);
+      }
+    }
+
+    /* HERO */
+    .hero-section {
+      padding: 48px 0 32px;
+      text-align: center;
+      position: relative;
+    }
+
+    .winter-frost-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 18px;
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.82) 0%, rgba(15, 23, 42, 0.85) 100%);
+      border: 1px solid var(--border-frost-strong);
+      border-radius: var(--radius-full);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--frost-blue);
+      margin-bottom: 22px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.28), 0 0 22px var(--winter-glow), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(12px);
+    }
+
+    .winter-frost-box svg {
+      animation: slowSpin 12s linear infinite;
+    }
+
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .hero-title {
+      font-size: clamp(1.95rem, 5vw, 3.25rem);
+      font-weight: 900;
+      line-height: 1.16;
+      margin-bottom: 14px;
+      letter-spacing: -0.8px;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .hero-title .gradient-text {
+      background: linear-gradient(135deg, #FFFFFF 0%, #BAE6FD 38%, #38BDF8 75%, #7DD3FC 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(0.95rem, 2.5vw, 1.12rem);
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto 30px;
+      line-height: 1.6;
+      padding: 0 8px;
+    }
+
+    /* SEARCH CARD + PLAIN TIKTOK LABEL + WINTER FREEZE BOX */
+    .search-card-wrapper {
+      max-width: 800px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-frost);
+      border-radius: var(--radius-lg);
+      padding: 13px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow:
+        0 18px 45px rgba(0, 0, 0, 0.4),
+        0 0 30px rgba(56, 189, 248, 0.18),
+        inset 0 1px 0 rgba(224, 242, 254, 0.25);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      transition: var(--transition);
+    }
+
+    .platform-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 6px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      letter-spacing: 0.7px;
+      color: var(--ice-white);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .platform-label svg {
+      width: 18px;
+      height: 18px;
+      fill: var(--ice-cyan);
+      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.55));
+    }
+
+    .freeze-input-box {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 14px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(11, 20, 38, 0.88) 0%, rgba(22, 38, 66, 0.88) 100%);
+      border: 1.5px solid rgba(125, 211, 252, 0.55);
+      box-shadow:
+        inset 0 0 18px rgba(56, 189, 248, 0.18),
+        inset 0 1px 0 rgba(240, 249, 255, 0.32),
+        0 0 18px rgba(56, 189, 248, 0.15);
+      overflow: hidden;
+      transition: var(--transition);
+      animation: freezePulse 3.8s ease-in-out infinite;
+    }
+
+    .freeze-input-box::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -80%;
+      width: 55%;
+      height: 100%;
+      background: linear-gradient(
+        105deg,
+        transparent 0%,
+        rgba(186, 230, 253, 0.08) 40%,
+        rgba(240, 249, 255, 0.24) 50%,
+        rgba(186, 230, 253, 0.08) 60%,
+        transparent 100%
+      );
+      pointer-events: none;
+      animation: frostSweep 4.5s ease-in-out infinite;
+    }
+
+    .freeze-input-box::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 10%;
+      right: 10%;
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent, rgba(224, 242, 254, 0.9), transparent);
+      pointer-events: none;
+    }
+
+    @keyframes frostSweep {
+      0% { left: -80%; }
+      55%, 100% { left: 135%; }
+    }
+
+    @keyframes freezePulse {
+      0%, 100% {
+        box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.18), inset 0 1px 0 rgba(240, 249, 255, 0.28), 0 0 16px rgba(56, 189, 248, 0.14);
+      }
+      50% {
+        box-shadow: inset 0 0 26px rgba(125, 211, 252, 0.28), inset 0 1px 0 rgba(240, 249, 255, 0.42), 0 0 24px rgba(56, 189, 248, 0.3);
+      }
+    }
+
+    .freeze-input-box:focus-within {
+      border-color: #BAE6FD;
+      box-shadow: inset 0 0 28px rgba(56, 189, 248, 0.32), 0 0 28px rgba(56, 189, 248, 0.45);
+    }
+
+    .freeze-flake-icon {
+      width: 17px;
+      height: 17px;
+      color: var(--frost-blue);
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 6px rgba(125, 211, 252, 0.7));
+      animation: slowSpin 16s linear infinite;
+      position: relative;
+      z-index: 1;
+    }
+
+    .url-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 11px 2px;
+      font-size: 16px;
+      color: var(--ice-white);
+      width: 100%;
+      min-width: 0;
+      outline: none;
+      position: relative;
+      z-index: 1;
+    }
+
+    .url-input::placeholder {
+      color: rgba(186, 230, 253, 0.68);
+    }
+
+    .action-group {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-paste {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-frost);
+      color: var(--text-main);
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: var(--transition);
+      min-height: 46px;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-paste:hover {
+        background: rgba(51, 65, 85, 0.9);
+        border-color: var(--ice-cyan);
+        color: var(--ice-cyan);
+      }
+    }
+
+    .btn-fetch {
+      background: linear-gradient(135deg, #38BDF8 0%, #0284C7 100%);
+      color: #fff;
+      border: 1px solid rgba(186, 230, 253, 0.4);
+      padding: 12px 26px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 0.98rem;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 22px rgba(56, 189, 248, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      min-height: 46px;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-fetch:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 28px rgba(56, 189, 248, 0.52);
+      }
+    }
+
+    .btn-fetch:disabled {
+      opacity: 0.75;
+      cursor: not-allowed;
+    }
+
+    .spinner {
+      width: 17px;
+      height: 17px;
+      border: 2.5px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* PREVIEW CARD */
+    .result-container {
+      max-width: 800px;
+      margin: 28px auto 0;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-frost);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: none;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 35px var(--winter-glow), inset 0 1px 0 rgba(224, 242, 254, 0.25);
+      backdrop-filter: blur(24px);
+      text-align: left;
+      animation: slideUp 0.35s ease;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .media-layout {
+      display: grid;
+      grid-template-columns: 205px 1fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .thumb-wrap {
+      width: 100%;
+      height: 265px;
+      background: #020617;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      position: relative;
+      border: 1px solid var(--border-frost);
+    }
+
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .author-badge {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(8px);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(186, 230, 253, 0.18);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow: hidden;
+    }
+
+    .author-badge span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .author-badge img {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .media-details {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+
+    .media-tags {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tag-clean {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--frost-blue);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: var(--radius-full);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+    }
+
+    .video-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.4;
+      margin-bottom: 16px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    /* =====================================================================
+       DIRECT-DOWNLOAD COLORED BUTTONS
+       ===================================================================== */
+    .format-btn-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 11px;
+      margin-bottom: 14px;
+    }
+
+    .format-btn {
+      border-radius: var(--radius-md);
+      padding: 16px 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      font-size: 0.96rem;
+      font-weight: 900;
+      letter-spacing: 0.25px;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+      touch-action: pan-y;
+      min-height: 54px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease, opacity 0.2s ease;
+    }
+
+    .format-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .format-btn.downloading-now {
+      opacity: 1 !important;
+      transform: scale(0.98);
+    }
+
+    /* 1. No Watermark HD — Golden Premium Look */
+    .format-btn.fmt-gold {
+      background: linear-gradient(135deg, #FFE066 0%, #F59E0B 58%, #D97706 100%);
+      border: 1.5px solid #FFF3B0;
+      color: #000000;
+      box-shadow: 0 6px 22px rgba(245, 158, 11, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+
+    .format-btn.fmt-gold::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -70%;
+      width: 48%;
+      height: 200%;
+      background: linear-gradient(60deg, transparent 15%, rgba(255, 255, 255, 0.68) 50%, transparent 85%);
+      transform: rotate(25deg);
+      animation: goldGleam 3s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    /* 2. No Watermark — Light Green (Khalka Green) Look */
+    .format-btn.fmt-green {
+      background: linear-gradient(135deg, #A7F3D0 0%, #6EE7B7 55%, #34D399 100%);
+      border: 1.5px solid #ECFDF5;
+      color: #000000;
+      box-shadow: 0 6px 22px rgba(52, 211, 153, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    }
+
+    /* 3. Audio mp3 — Pink-Purple Look with Black Text */
+    .format-btn.fmt-pinkpurple {
+      background: linear-gradient(135deg, #F9A8D4 0%, #D8B4FE 52%, #C084FC 100%);
+      border: 1.5px solid #FDF4FF;
+      color: #000000;
+      box-shadow: 0 6px 22px rgba(192, 132, 252, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .format-btn:not(:disabled):hover {
+        filter: brightness(1.06);
+        transform: translateY(-2px);
+      }
+    }
+
+    @keyframes goldGleam {
+      0% { left: -75%; }
+      100% { left: 145%; }
+    }
+
+    /* =====================================================================
+       ICE-TO-FIRE REALTIME PROGRESS BAR
+       ===================================================================== */
+    .progress-bar-container {
+      width: 100%;
+      height: 11px;
+      background: rgba(10, 18, 34, 0.9);
+      border: 1px solid rgba(186, 230, 253, 0.28);
+      border-radius: var(--radius-full);
+      overflow: visible;
+      margin-top: 6px;
+      display: none;
+      position: relative;
+      padding: 1px;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.6);
+    }
+
+    .progress-bar-icefire {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-full);
+      position: relative;
+      background: linear-gradient(90deg, #E0F2FE 0%, #7DD3FC 38%, #38BDF8 62%, #F59E0B 84%, #FF5722 95%, #FFE066 100%);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.65);
+      transition: width 0.22s linear;
+    }
+
+    .progress-bar-icefire::after {
+      content: '';
+      position: absolute;
+      right: -4px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #FFFBEB 0%, #FF9800 45%, #FF3D00 85%, transparent 100%);
+      box-shadow: 0 0 12px #FF6D00, 0 0 22px #FF3D00, -4px 0 10px #FF9100;
+      animation: fireFlicker 0.35s ease-in-out infinite alternate;
+    }
+
+    @keyframes fireFlicker {
+      0% { transform: translateY(-50%) scale(0.92); opacity: 0.9; }
+      100% { transform: translateY(-50%) scale(1.18); opacity: 1; }
+    }
+
+    .progress-status-row {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--frost-blue);
+      margin-bottom: 6px;
+    }
+
+    /* SECTIONS */
+    .section-py {
+      padding: 52px 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    .section-heading {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .section-heading h2 {
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .section-heading p {
+      color: var(--text-muted);
+      font-size: 1rem;
+      max-width: 600px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 22px;
+    }
+
+    .saas-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-frost);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      transition: var(--transition);
+      position: relative;
+      backdrop-filter: blur(16px);
+      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.16);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .saas-card:hover {
+        transform: translateY(-4px);
+        border-color: var(--frost-blue);
+        box-shadow: 0 15px 35px var(--winter-glow), inset 0 1px 0 rgba(224, 242, 254, 0.35);
+      }
+    }
+
+    .saas-card h3 {
+      margin-bottom: 8px;
+      font-size: 1.15rem;
+    }
+
+    .saas-card p {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      line-height: 1.62;
+    }
+
+    .card-icon-box {
+      width: 50px;
+      height: 50px;
+      border-radius: var(--radius-md);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(125, 211, 252, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--frost-blue);
+      margin-bottom: 18px;
+      box-shadow: 0 0 18px var(--winter-glow);
+    }
+
+    .card-number {
+      position: absolute;
+      top: 22px;
+      right: 22px;
+      font-size: 2rem;
+      font-weight: 900;
+      color: rgba(186, 230, 253, 0.1);
+    }
+
+    /* SEO GUIDE */
+    .seo-guide-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-frost);
+      border-radius: var(--radius-lg);
+      padding: 34px 30px;
+      backdrop-filter: blur(18px);
+      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.18);
+    }
+
+    .seo-guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      margin-top: 22px;
+    }
+
+    .seo-guide-block h3 {
+      font-size: 1.08rem;
+      color: var(--frost-blue);
+      margin-bottom: 8px;
+    }
+
+    .seo-guide-block p {
+      color: var(--text-muted);
+      font-size: 0.93rem;
+      line-height: 1.68;
+    }
+
+    /* FAQ */
+    .faq-wrapper {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .faq-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-frost);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      backdrop-filter: blur(14px);
+    }
+
+    .faq-question {
+      padding: 18px 20px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .faq-arrow {
+      flex-shrink: 0;
+      transition: transform 0.25s ease;
+    }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      padding: 0 20px;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      line-height: 1.65;
+      transition: max-height 0.3s ease, padding 0.3s ease;
+    }
+
+    .faq-item.active .faq-answer {
+      max-height: 260px;
+      padding-bottom: 18px;
+    }
+
+    .faq-item.active .faq-arrow {
+      transform: rotate(180deg);
+      color: var(--gold-primary);
+    }
+
+    /* COMPANY & EMAIL */
+    .company-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-frost);
+      border-radius: var(--radius-lg);
+      padding: 36px 26px;
+      max-width: 820px;
+      margin: 0 auto 24px;
+      text-align: center;
+      backdrop-filter: blur(18px);
+      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.2);
+    }
+
+    .owner-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      background: rgba(255, 215, 0, 0.12);
+      border: 1px solid var(--gold-primary);
+      border-radius: var(--radius-full);
+      color: var(--gold-primary);
+      font-weight: 800;
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+    }
+
+    .email-contact-banner {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14) 0%, rgba(15, 23, 42, 0.88) 100%);
+      border: 1.5px solid var(--border-frost-strong);
+      border-radius: var(--radius-md);
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin-top: 24px;
+    }
+
+    .btn-email-big {
+      background: linear-gradient(135deg, #38BDF8 0%, #0284C7 100%);
+      color: #fff;
+      padding: 13px 22px;
+      border-radius: var(--radius-full);
+      font-size: 0.94rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-decoration: none;
+      border: 1px solid rgba(186, 230, 253, 0.4);
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.35);
+      transition: var(--transition);
+      max-width: 100%;
+      word-break: break-all;
+    }
+
+    /* BACK BUTTONS & LEGAL PAGES */
+    .page-top-nav {
+      max-width: 860px;
+      margin: 0 auto 20px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .page-bottom-nav {
+      max-width: 860px;
+      margin: 26px auto 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .btn-back-frost {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: var(--radius-full);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-frost-strong);
+      color: var(--ice-white);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-back-frost:hover {
+        background: rgba(56, 189, 248, 0.22);
+        border-color: var(--ice-cyan);
+        transform: translateX(-2px);
+        box-shadow: 0 6px 22px rgba(56, 189, 248, 0.35);
+      }
+    }
+
+    .legal-card {
+      max-width: 860px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-frost);
+      border-radius: var(--radius-lg);
+      padding: 34px;
+      backdrop-filter: blur(22px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(224, 242, 254, 0.2);
+      text-align: left;
+    }
+
+    .legal-header {
+      border-bottom: 1px solid var(--border-frost);
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+    }
+
+    .legal-tag {
+      display: inline-block;
+      padding: 5px 13px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      color: var(--frost-blue);
+      border-radius: var(--radius-full);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      margin-bottom: 12px;
+    }
+
+    .legal-header h1 {
+      font-size: clamp(1.7rem, 4vw, 2.25rem);
+      font-weight: 900;
+      margin-bottom: 8px;
+      color: var(--ice-white);
+    }
+
+    .legal-meta {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .legal-section {
+      margin-bottom: 20px;
+      padding: 18px 20px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: var(--radius-md);
+    }
+
+    .legal-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .legal-section h3 {
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: var(--frost-blue);
+      margin-bottom: 10px;
+    }
+
+    .legal-section p, .legal-section li {
+      color: #CBD5E1;
+      font-size: 0.93rem;
+      line-height: 1.72;
+    }
+
+    .legal-section p {
+      margin-bottom: 10px;
+    }
+
+    .legal-section p:last-child {
+      margin-bottom: 0;
+    }
+
+    .legal-section ul {
+      padding-left: 20px;
+    }
+
+    .legal-section li {
+      margin-bottom: 6px;
+    }
+
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.active {
+      display: block;
+      animation: pageReveal 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes pageReveal {
+      from { opacity: 0; transform: scale(0.975) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* =====================================================================
+       COMPLAIN MODAL (SINGLE-COLUMN ON MOBILE LIKE OLD ONE, FITS NO SCROLL)
+       ===================================================================== */
+    .complain-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 11, 24, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 5000;
+      opacity: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      transition: opacity 0.24s ease;
+    }
+
+    .complain-modal-overlay.open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .complain-modal {
+      width: 100%;
+      max-width: 470px;
+      background: linear-gradient(160deg, rgba(23, 33, 54, 0.97) 0%, rgba(15, 23, 42, 0.99) 100%);
+      border: 1.5px solid var(--border-frost-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), 0 0 40px var(--winter-glow);
+      transform: scale(0.92);
+      overflow: hidden;
+      transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .complain-modal-overlay.open .complain-modal {
+      transform: scale(1);
+    }
+
+    .complain-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .complain-modal-head h3 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--ice-white);
+    }
+
+    .complain-close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border-frost);
+      background: rgba(30, 41, 59, 0.85);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+    .complain-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .complain-options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .complain-option-btn {
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid var(--border-frost);
+      border-radius: 12px;
+      padding: 11px 12px;
+      color: var(--ice-white);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      white-space: nowrap;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .complain-option-btn span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .complain-option-btn.selected {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.32) 0%, rgba(14, 165, 233, 0.38) 100%);
+      border-color: #BAE6FD;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.45);
+      transform: scale(0.98);
+    }
+
+    .complain-check {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(186, 230, 253, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: var(--transition);
+    }
+
+    .complain-option-btn.selected .complain-check {
+      background: #38BDF8;
+      border-color: #E0F2FE;
+      color: #0B1120;
+    }
+
+    .btn-complain-submit {
+      width: 100%;
+      height: 46px;
+      border-radius: 14px;
+      border: 1px solid rgba(186, 230, 253, 0.35);
+      background: rgba(51, 65, 85, 0.55);
+      color: rgba(248, 250, 252, 0.55);
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .btn-complain-submit.ready {
+      background: linear-gradient(135deg, #38BDF8 0%, #0284C7 100%);
+      color: #FFFFFF;
+      border-color: #BAE6FD;
+      box-shadow: 0 6px 22px rgba(56, 189, 248, 0.4);
+    }
+
+    .btn-complain-submit.submitted {
+      background: linear-gradient(135deg, #34D399 0%, #059669 100%);
+      color: #FFFFFF;
+      border-color: #A7F3D0;
+      box-shadow: 0 0 26px rgba(52, 211, 153, 0.65);
+      transform: scale(0.98);
+    }
+
+    .btn-complain-submit.shake {
+      animation: gentleShake 0.35s ease;
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .submit-tick-svg {
+      width: 24px;
+      height: 24px;
+      display: none;
+    }
+
+    .btn-complain-submit.submitted .submit-btn-label {
+      display: none;
+    }
+
+    .btn-complain-submit.submitted .submit-tick-svg {
+      display: block;
+    }
+
+    .submit-tick-path {
+      stroke-dasharray: 32;
+      stroke-dashoffset: 32;
+    }
+
+    .btn-complain-submit.submitted .submit-tick-path {
+      animation: drawTick 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes drawTick {
+      0% { stroke-dashoffset: 32; transform: scale(0.75); }
+      100% { stroke-dashoffset: 0; transform: scale(1); }
+    }
+
+    /* TOAST */
+    .toast-box {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid var(--border-frost-strong);
+      color: var(--ice-white);
+      padding: 12px 22px;
+      border-radius: var(--radius-full);
+      font-size: 0.92rem;
+      font-weight: 700;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5), 0 0 22px var(--winter-glow);
+      backdrop-filter: blur(14px);
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast-box.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* FOOTER */
+    .footer {
+      background: rgba(11, 17, 32, 0.92);
+      border-top: 1px solid var(--border-frost);
+      padding: 50px 0 28px;
+      margin-top: auto;
+      position: relative;
+      z-index: 2;
+      backdrop-filter: blur(16px);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1.2fr 1fr;
+      gap: 32px;
+      margin-bottom: 36px;
+    }
+
+    .footer-brand p {
+      color: var(--text-muted);
+      margin-top: 14px;
+      max-width: 320px;
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+
+    .footer-col h4 {
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--frost-blue);
+    }
+
+    .footer-col ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .footer-col a {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: var(--transition);
+      word-break: break-word;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .footer-col a:hover {
+        color: var(--gold-primary);
+      }
+    }
+
+    .footer-bottom {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 860px) {
+      .footer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 28px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .container { padding: 0 15px; }
+      .nav-container { height: 62px; }
+      .brand { font-size: 1.28rem; gap: 9px; }
+      .brand-icon-box { width: 36px; height: 36px; border-radius: 10px; }
+      .brand-icon-box svg { width: 18px; height: 18px; }
+      .complain-nav-btn { padding: 8px 15px; font-size: 0.84rem; }
+      .hero-section { padding: 30px 0 22px; }
+      .winter-frost-box { font-size: 0.78rem; padding: 7px 14px; margin-bottom: 18px; }
+      .hero-subtitle { margin-bottom: 24px; }
+
+      .search-card-wrapper {
+        flex-direction: column;
+        padding: 13px;
+        border-radius: 20px;
+        gap: 11px;
+      }
+
+      .platform-label { justify-content: center; }
+      .freeze-input-box { width: 100%; }
+      .action-group { width: 100%; }
+      .btn-paste, .btn-fetch { flex: 1; padding: 12px 14px; }
+
+      .result-container { padding: 18px 15px; border-radius: 20px; }
+      .media-layout { grid-template-columns: 1fr; gap: 16px; }
+      .thumb-wrap { height: 230px; }
+      .format-btn-grid { grid-template-columns: 1fr; }
+
+      .section-py { padding: 40px 0; }
+      .saas-card { padding: 24px 20px; }
+      .seo-guide-card { padding: 24px 18px; }
+      .company-card { padding: 28px 18px; }
+      .legal-card { padding: 22px 16px; }
+      .legal-section { padding: 15px; }
+      .page-bottom-nav { justify-content: center; }
+
+      /* Old 1-column Complain layout on mobile, compact so all 10 fit with zero scroll */
+      .complain-modal { padding: 14px 14px; }
+      .complain-sub { margin-bottom: 9px; font-size: 0.8rem; }
+      .complain-options-grid {
+        grid-template-columns: 1fr;
+        gap: 6px;
+        margin-bottom: 10px;
+      }
+      .complain-option-btn {
+        padding: 8px 12px;
+        font-size: 0.84rem;
+        border-radius: 10px;
+      }
+      .btn-complain-submit { height: 43px; }
+
+      .footer { padding: 38px 0 24px; }
+      .footer-grid { grid-template-columns: 1fr; gap: 26px; }
+      .footer-bottom { flex-direction: column; text-align: center; }
+    }
+
+    @media (max-height: 670px) and (max-width: 680px) {
+      .complain-modal { padding: 11px 12px; }
+      .complain-modal-head h3 { font-size: 1.02rem; }
+      .complain-sub { margin-bottom: 6px; font-size: 0.76rem; }
+      .complain-options-grid { gap: 4px; margin-bottom: 8px; }
+      .complain-option-btn { padding: 6px 10px; font-size: 0.8rem; border-radius: 9px; }
+      .btn-complain-submit { height: 39px; font-size: 0.88rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="snowCanvas"></canvas>
+  <div class="frost-mist-top"></div>
+  <div class="aurora-1"></div>
+  <div class="aurora-2"></div>
+
+  <div id="toastBox" class="toast-box"></div>
+
+  <!-- COMPLAIN MODAL -->
+  <div id="complainOverlay" class="complain-modal-overlay" onclick="closeComplainModal()">
+    <div class="complain-modal" onclick="event.stopPropagation()">
+      <div class="complain-modal-head">
+        <h3>Quick Complain</h3>
+        <button type="button" class="complain-close-btn" onclick="closeComplainModal()" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <p class="complain-sub">Select an issue below and press Submit:</p>
+
+      <div class="complain-options-grid" id="complainOptionsGrid">
+        <button type="button" class="complain-option-btn" onclick="selectComplainOption(this)">
+          <span>Slow Speed</span><span class="complain-check"></span>
+        </button>
+        <button type="button" class="complain-option-btn" onclick="selectComplainOption(this)">
+          <span>Loading Stuck</span><span class="complain-check"></span>
+        </button>
+        <button type="button" class="complain-option-btn" onclick="selectComplainOption(this)">
+          <span>Link Error</span><span class="complain-check"></span>
+        </button>
+        <button type="button" class="complain-option-btn" onclick="selectComplainOption(this)">
+          <span>Download Failed</span><span class="complain-check"></span>
+        </button>
+        <button type="button" class="complain-option-btn" onclick="selectComplainOption(this)">
+          <span>Audio Issue</span><span class="complain-check"></span>
+        </button>
+        <button type="button" class="complain-option-btn" onclick="selectComplainOption(this)">
+          <span>Low Quality</span><span class="complain-check"></span>
+        </button>
+        <button type="button" class="complain-option-btn" onclick="selectComplainOption(this)">
+          <span>Watermark Showing</span><span class="complain-check"></span>
+        </button>
+        <button type="button" class="complain-option-btn" onclick="selectComplainOption(this)">
+          <span>Paste Not Working</span><span class="complain-check"></span>
+        </button>
+        <button type="button" class="complain-option-btn" onclick="selectComplainOption(this)">
+          <span>Button Lag</span><span class="complain-check"></span>
+        </button>
+        <button type="button" class="complain-option-btn" onclick="selectComplainOption(this)">
+          <span>Other Bug</span><span class="complain-check"></span>
+        </button>
+      </div>
+
+      <button type="button" id="complainSubmitBtn" class="btn-complain-submit" onclick="submitComplainForm()">
+        <span class="submit-btn-label">Submit</span>
+        <svg class="submit-tick-svg" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline class="submit-tick-path" points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <div class="brand" onclick="navigateTo('home')">
+        <div class="brand-icon-box" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.24 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/>
+          </svg>
+        </div>
+        <div class="brand-name">VID<span>ORA</span></div>
+      </div>
+
+      <button type="button" class="complain-nav-btn" onclick="openComplainModal()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        Complain
+      </button>
+    </div>
+  </header>
+
+  <!-- PAGE 1: HOME -->
+  <main id="view-home" class="view-panel active">
+
+    <section class="hero-section">
+      <div class="container">
+
+        <div class="winter-frost-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="12" y1="2" x2="12" y2="22"></line>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+            <line x1="19.07" y1="4.93" x2="4.93" y2="19.07"></line>
+          </svg>
+          <span>Winter Frost Engine</span>
+        </div>
+
+        <h1 class="hero-title">
+          Download TikTok Videos<br>
+          <span class="gradient-text">Clean &amp; Watermark Free</span>
+        </h1>
+
+        <p class="hero-subtitle">
+          Direct high-speed media extraction to your device gallery with zero restrictions and crisp original bitrate.
+        </p>
+
+        <div class="search-card-wrapper">
+          <div class="platform-label">
+            <svg viewBox="0 0 24 24">
+              <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.24 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/>
+            </svg>
+            <span>TIKTOK</span>
+          </div>
+
+          <div class="freeze-input-box">
+            <svg class="freeze-flake-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="2" x2="12" y2="22"></line>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+              <line x1="19.07" y1="4.93" x2="4.93" y2="19.07"></line>
+            </svg>
+            <input
+              type="url"
+              id="tiktokUrlInput"
+              class="url-input"
+              placeholder="Paste TikTok video URL here..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="action-group">
+            <button type="button" class="btn-paste" onclick="pasteClipboard()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              Paste
+            </button>
+            <button type="button" class="btn-fetch" id="fetchBtn" onclick="fetchTikTokVideo()">
+              <span id="fetchBtnText">Fetch</span>
+              <svg id="fetchBtnIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <polyline points="19 12 12 19 5 12"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Result Preview Area (Centered on Fetch) -->
+        <div class="result-container" id="resultContainer">
+          <div class="media-layout">
+            <div class="thumb-wrap">
+              <img id="mediaCover" src="" alt="Video Thumbnail" />
+              <div class="author-badge">
+                <img id="authorAvatar" src="" alt="Creator Avatar" />
+                <span id="authorNick">@creator</span>
+              </div>
+            </div>
+
+            <div class="media-details">
+              <div>
+                <div class="media-tags">
+                  <span class="tag-clean">VERIFIED CLEAN MP4</span>
+                  <span style="font-size: 0.8rem; color: var(--text-muted);" id="videoStats">0 plays</span>
+                </div>
+                <h3 class="video-title" id="videoTitle">TikTok Video Title</h3>
+              </div>
+
+              <div>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px; font-weight: 700;">Tap to Download:</p>
+                <div class="format-btn-grid" id="formatGrid"></div>
+
+                <div class="progress-status-row" id="progressStatusRow">
+                  <span id="progressStatusText">Connecting to media stream...</span>
+                  <span id="progressPercentText">0%</span>
+                </div>
+                <div class="progress-bar-container" id="progressBar">
+                  <div class="progress-bar-icefire" id="progressFill"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="section-py">
+      <div class="container">
+        <div class="section-heading">
+          <h2>How It Works</h2>
+          <p>Save original quality TikTok videos and audio tracks directly to your device in 3 effortless steps.</p>
+        </div>
+
+        <div class="grid-3">
+          <div class="saas-card">
+            <span class="card-number">01</span>
+            <div class="card-icon-box">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+            </div>
+            <h3>1. Copy Video URL</h3>
+            <p>Open TikTok on your phone or browser, tap the Share button on any public clip, and select <strong>Copy Link</strong>.</p>
+          </div>
+
+          <div class="saas-card">
+            <span class="card-number">02</span>
+            <div class="card-icon-box">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+              </svg>
+            </div>
+            <h3>2. Paste &amp; Fetch</h3>
+            <p>Paste the link into the Freeze Box above and tap <strong>Fetch</strong> to load clean MP4 and MP3 download buttons.</p>
+          </div>
+
+          <div class="saas-card">
+            <span class="card-number">03</span>
+            <div class="card-icon-box">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+            </div>
+            <h3>3. Tap &amp; Save</h3>
+            <p>Tap <strong>No Watermark HD</strong>, <strong>No Watermark</strong>, or <strong>Audio mp3</strong> to start saving instantly.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why VIDORA & Supported Features -->
+    <section class="section-py">
+      <div class="container">
+        <div class="section-heading">
+          <h2>Why Creators &amp; Viewers Choose VIDORA</h2>
+          <p>Engineered for fast, watermark-free TikTok video saving across Android, iPhone, Windows, and macOS browsers.</p>
+        </div>
+
+        <div class="seo-guide-card">
+          <p style="color: #CBD5E1; font-size: 0.96rem; line-height: 1.75;">
+            VIDORA is a lightweight web-based TikTok downloader built to help users archive publicly shared videos without overlaid logos, usernames, or blurry compression. Whether you want to keep offline inspiration reels, save educational tutorials, or extract background soundtracks in crisp MP3 format, our Winter Frost Engine processes links directly inside your browser with zero software installation.
+          </p>
+
+          <div class="seo-guide-grid">
+            <div class="seo-guide-block">
+              <h3>Crisp No Watermark HD MP4</h3>
+              <p>Retrieves the cleanest available source stream directly from content delivery nodes, preserving sharp 1080p/720p resolution and smooth frame rates for offline playback or personal archiving.</p>
+            </div>
+            <div class="seo-guide-block">
+              <h3>Instant MP3 Soundtrack Extraction</h3>
+              <p>Need only the trending background audio or speech clip? Tap the pink-purple <strong>Audio mp3</strong> button after fetching to save a lightweight, compatible audio file in seconds.</p>
+            </div>
+            <div class="seo-guide-block">
+              <h3>100% Browser-Based &amp; Zero History</h3>
+              <p>No registration, no password, and no saved download history. VIDORA never stores your downloaded videos on external servers and leaves zero recent download trace behind.</p>
+            </div>
+            <div class="seo-guide-block">
+              <h3>Universal Device Compatibility</h3>
+              <p>Fully responsive on mobile Chrome, Safari for iOS, Samsung Internet, Edge, and desktop browsers. Downloaded files go straight to your standard Downloads or Gallery folder.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Accordion -->
+    <section class="section-py">
+      <div class="container">
+        <div class="section-heading">
+          <h2>Frequently Asked Questions</h2>
+          <p>Everything you need to know about downloading TikTok videos and MP3 audio with VIDORA.</p>
+        </div>
+
+        <div class="faq-wrapper">
+          <div class="faq-item active">
+            <div class="faq-question" onclick="toggleFaq(this)">
+              <span>Are VIDORA downloads truly watermark-free?</span>
+              <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </div>
+            <div class="faq-answer">
+              Yes. VIDORA resolves the clean source stream before any platform watermark or bouncing username stamp is applied, giving you a clean MP4 file in both No Watermark HD and standard No Watermark modes.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">
+              <span>What is the difference between "No Watermark HD" and "No Watermark"?</span>
+              <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </div>
+            <div class="faq-answer">
+              <strong>No Watermark HD</strong> selects the highest available bitrate and original full-HD stream for maximum sharpness. <strong>No Watermark</strong> provides the standard compressed clean MP4, which is smaller in file size and ideal when saving mobile data.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">
+              <span>Can I download only the MP3 audio or background music?</span>
+              <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </div>
+            <div class="faq-answer">
+              Yes. After fetching any TikTok link, simply tap the pink-purple <strong>Audio mp3</strong> button to download the original soundtrack directly as an MP3 file.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">
+              <span>Where are downloaded videos saved on Android, iPhone, and PC?</span>
+              <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </div>
+            <div class="faq-answer">
+              On Android and Windows/Mac, files are saved automatically to your browser's <strong>Downloads</strong> folder and appear in your Gallery/Files app. On iPhone/iPad (Safari), downloaded videos appear in the <strong>Files</strong> app under Downloads, where you can tap "Save Video" to move them to Photos.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">
+              <span>Is VIDORA free and safe to use without signing in?</span>
+              <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </div>
+            <div class="faq-answer">
+              100% free and completely safe. You never need to enter your TikTok password or create an account. All media processing happens over encrypted HTTPS without storing your videos or download history.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">
+              <span>Why did a specific TikTok link fail to fetch?</span>
+              <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </div>
+            <div class="faq-answer">
+              VIDORA only supports publicly available TikTok posts. If a video belongs to a private account, has been deleted, or is a photo slideshow without a video stream, it cannot be fetched. Make sure you copied the full share link properly.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">
+              <span>How can I report a bug or contact the developer?</span>
+              <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </div>
+            <div class="faq-answer">
+              Tap the <strong>Complain</strong> button at the top right to select and submit an issue, or email Yuji Itadori directly at <strong>auroldlife2027008869.1@gmail.com</strong>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- PAGE 2: COMPANY & CONTACT -->
+  <section id="view-company" class="view-panel section-py">
+    <div class="container">
+      <div class="page-top-nav">
+        <button type="button" class="btn-back-frost" onclick="goBackHome()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          Back
+        </button>
+      </div>
+
+      <div class="company-card">
+        <div class="owner-badge">FOUNDER &amp; LEAD ARCHITECT</div>
+        <h2 style="font-size: clamp(1.8rem, 5vw, 2.5rem); margin-bottom: 6px;">Yuji Itadori</h2>
+        <p style="color: var(--frost-blue); font-weight: 700; margin-bottom: 18px;">VIDORA Technologies &amp; Media Engine</p>
+        <p style="color: var(--text-muted); line-height: 1.75; max-width: 650px; margin: 0 auto;">
+          VIDORA was built with a single vision: to provide users with a clean, clutter-free, and blazing-fast TikTok downloading utility. Clean video archiving with maximum speed and zero compromises.
+        </p>
+
+        <div class="email-contact-banner">
+          <h3 style="font-size: 1.25rem;">Get in Touch Directly</h3>
+          <p style="color: var(--text-muted); font-size: 0.94rem;">Have questions, feature requests, copyright notices, or technical feedback?</p>
+          <a href="mailto:auroldlife2027008869.1@gmail.com" class="btn-email-big">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+            auroldlife2027008869.1@gmail.com
+          </a>
+        </div>
+      </div>
+
+      <div class="page-bottom-nav">
+        <button type="button" class="btn-back-frost" onclick="goBackHome()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          Back to Home
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 3: HOW IT WORKS -->
+  <section id="view-how-it-works" class="view-panel section-py">
+    <div class="container">
+      <div class="page-top-nav">
+        <button type="button" class="btn-back-frost" onclick="goBackHome()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          Back
+        </button>
+      </div>
+
+      <div class="section-heading">
+        <h2>Engineering Architecture</h2>
+        <p>How the VIDORA Winter Frost Engine delivers clean media directly to your browser.</p>
+      </div>
+      <div class="grid-3">
+        <div class="saas-card">
+          <h3>Link Expansion</h3>
+          <p>Resolves short TikTok share URLs into full canonical media identifiers automatically.</p>
+        </div>
+        <div class="saas-card">
+          <h3>CDN Handshake</h3>
+          <p>Connects to high-speed media delivery nodes to retrieve clean MP4 and MP3 stream URLs in original bitrate.</p>
+        </div>
+        <div class="saas-card">
+          <h3>Real-Time Stream Save</h3>
+          <p>Tracks real-time chunk transfer progress and writes the completed file directly into your device's local Downloads folder.</p>
+        </div>
+      </div>
+
+      <div class="page-bottom-nav">
+        <button type="button" class="btn-back-frost" onclick="goBackHome()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          Back to Home
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 4: FAQ -->
+  <section id="view-faq" class="view-panel section-py">
+    <div class="container">
+      <div class="page-top-nav">
+        <button type="button" class="btn-back-frost" onclick="goBackHome()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          Back
+        </button>
+      </div>
+
+      <div class="section-heading">
+        <h2>Help Center</h2>
+        <p>Complete guide and Frequently Asked Questions for VIDORA users.</p>
+      </div>
+      <div class="faq-wrapper">
+        <div class="faq-item active">
+          <div class="faq-question" onclick="toggleFaq(this)">
+            <span>Can I extract MP3 background songs?</span>
+            <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </div>
+          <div class="faq-answer">
+            Yes, simply tap the pink-purple <strong>Audio mp3</strong> button after fetching any TikTok video to save the audio directly.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleFaq(this)">
+            <span>Does it work on Android and iPhone browsers?</span>
+            <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </div>
+          <div class="faq-answer">
+            Yes! VIDORA is fully optimized for mobile Chrome, Safari, Firefox, and desktop browsers with zero app installation required.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleFaq(this)">
+            <span>Is there a daily limit on how many videos I can save?</span>
+            <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </div>
+          <div class="faq-answer">
+            No limits. You can fetch and save as many public TikTok videos or MP3 tracks as you need, completely free of charge.
+          </div>
+        </div>
+      </div>
+
+      <div class="page-bottom-nav">
+        <button type="button" class="btn-back-frost" onclick="goBackHome()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          Back to Home
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 5: PRIVACY POLICY -->
+  <section id="view-privacy" class="view-panel section-py">
+    <div class="container">
+      <div class="page-top-nav">
+        <button type="button" class="btn-back-frost" onclick="goBackHome()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          Back
+        </button>
+      </div>
+
+      <div class="legal-card">
+        <div class="legal-header">
+          <span class="legal-tag">LEGAL DOCUMENTATION</span>
+          <h1>Privacy Policy</h1>
+          <p class="legal-meta">Effective Date: January 1, 2026 &bull; Last Updated: December 2026 &bull; VIDORA Technologies</p>
+        </div>
+
+        <div class="legal-section">
+          <h3>1. Zero-Collection Privacy Architecture</h3>
+          <p>VIDORA respects user anonymity. We do not ask for accounts, email logins, phone numbers, or personal identity records to use our TikTok media utility.</p>
+          <ul>
+            <li>We do not store downloaded MP4 videos, MP3 audio tracks, or thumbnails on any server.</li>
+            <li>We do not save or track recent download histories on our platform.</li>
+            <li>Submitted public TikTok links are resolved transiently in real time solely to return the media stream to your browser.</li>
+          </ul>
+        </div>
+
+        <div class="legal-section">
+          <h3>2. No Invasive Cookies or Tracking</h3>
+          <p>VIDORA operates purely in real time inside your browser without persistent tracking profiles or advertising trackers.</p>
+        </div>
+
+        <div class="legal-section">
+          <h3>3. Third-Party Links &amp; Disclaimer</h3>
+          <p>VIDORA is an independent web application and is not affiliated with, sponsored by, or endorsed by TikTok or ByteDance Ltd. External media URLs are fetched directly from public content delivery networks.</p>
+        </div>
+
+        <div class="legal-section">
+          <h3>4. Security &amp; Contact Information</h3>
+          <p>All interactions run over encrypted HTTPS. If you have questions regarding privacy, data protection, or compliance, contact the site owner at <a href="mailto:auroldlife2027008869.1@gmail.com" style="color: var(--frost-blue); font-weight: 700; text-decoration: none;">auroldlife2027008869.1@gmail.com</a>.</p>
+        </div>
+      </div>
+
+      <div class="page-bottom-nav">
+        <button type="button" class="btn-back-frost" onclick="goBackHome()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          Back to Home
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 6: TERMS OF SERVICE -->
+  <section id="view-terms" class="view-panel section-py">
+    <div class="container">
+      <div class="page-top-nav">
+        <button type="button" class="btn-back-frost" onclick="goBackHome()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          Back
+        </button>
+      </div>
+
+      <div class="legal-card">
+        <div class="legal-header">
+          <span class="legal-tag">SERVICE AGREEMENT</span>
+          <h1>Terms of Service</h1>
+          <p class="legal-meta">Effective Date: January 1, 2026 &bull; Last Updated: December 2026 &bull; VIDORA Technologies</p>
+        </div>
+
+        <div class="legal-section">
+          <h3>1. Acceptance of Terms</h3>
+          <p>By accessing and using VIDORA, you accept and agree to abide by these Terms of Service. If you disagree with any section, please discontinue use of the service.</p>
+        </div>
+
+        <div class="legal-section">
+          <h3>2. Responsible &amp; Personal Fair Use</h3>
+          <p>VIDORA is intended strictly as a personal archiving tool for publicly accessible media. Users agree to:</p>
+          <ul>
+            <li>Download content solely for offline personal viewing, educational reference, or permitted fair use.</li>
+            <li>Obtain explicit permission from original creators before re-uploading, editing for profit, or redistributing third-party content.</li>
+            <li>Never deploy automated bots, scrapers, or abusive traffic against VIDORA endpoints.</li>
+          </ul>
+        </div>
+
+        <div class="legal-section">
+          <h3>3. Intellectual Property &amp; Copyright</h3>
+          <p>All video clips, music compositions, trademarks, and creator likenesses belong exclusively to their rightful owners. VIDORA hosts no user-uploaded content and claims no ownership over third-party streams.</p>
+        </div>
+
+        <div class="legal-section">
+          <h3>4. Limitation of Liability &amp; Contact</h3>
+          <p>VIDORA is provided "as is" without guarantees of continuous third-party API availability. For copyright notices, DMCA requests, or support inquiries, email <a href="mailto:auroldlife2027008869.1@gmail.com" style="color: var(--frost-blue); font-weight: 700; text-decoration: none;">auroldlife2027008869.1@gmail.com</a>.</p>
+        </div>
+      </div>
+
+      <div class="page-bottom-nav">
+        <button type="button" class="btn-back-frost" onclick="goBackHome()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          Back to Home
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 7: DMCA & COPYRIGHT -->
+  <section id="view-dmca" class="view-panel section-py">
+    <div class="container">
+      <div class="page-top-nav">
+        <button type="button" class="btn-back-frost" onclick="goBackHome()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          Back
+        </button>
+      </div>
+
+      <div class="legal-card">
+        <div class="legal-header">
+          <span class="legal-tag">COPYRIGHT COMPLIANCE</span>
+          <h1>DMCA &amp; Content Policy</h1>
+          <p class="legal-meta">VIDORA Technologies &bull; Intellectual Property Notice</p>
+        </div>
+
+        <div class="legal-section">
+          <h3>1. No Hosted Media Files</h3>
+          <p>VIDORA functions solely as a client-side link resolver and technical format utility. No video or audio files are hosted, mirrored, or indexed in any internal database.</p>
+        </div>
+
+        <div class="legal-section">
+          <h3>2. Respecting Creator Rights</h3>
+          <p>We encourage every user to credit original creators and respect digital copyright laws in their jurisdiction. If a creator sets their content to private, it is immediately inaccessible through our tool.</p>
+        </div>
+
+        <div class="legal-section">
+          <h3>3. Copyright Inquiries</h3>
+          <p>Rights holders with any legal concern or takedown notice may reach us directly at <a href="mailto:auroldlife2027008869.1@gmail.com" style="color: var(--frost-blue); font-weight: 700; text-decoration: none;">auroldlife2027008869.1@gmail.com</a> for prompt review.</p>
+        </div>
+      </div>
+
+      <div class="page-bottom-nav">
+        <button type="button" class="btn-back-frost" onclick="goBackHome()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          Back to Home
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="brand" onclick="navigateTo('home')">
+            <div class="brand-icon-box">
+              <svg viewBox="0 0 24 24">
+                <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.24 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/>
+              </svg>
+            </div>
+            <div class="brand-name">VID<span>ORA</span></div>
+          </div>
+          <p>Clean, watermark-free TikTok video &amp; MP3 downloader engineered by <strong>Yuji Itadori</strong>.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Navigation</h4>
+          <ul>
+            <li><a href="javascript:void(0)" onclick="navigateTo('home')">Home</a></li>
+            <li><a href="javascript:void(0)" onclick="navigateTo('company')">Company &amp; Owner</a></li>
+            <li><a href="javascript:void(0)" onclick="navigateTo('how-it-works')">How It Works</a></li>
+            <li><a href="javascript:void(0)" onclick="navigateTo('faq')">FAQ</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Owner Contact</h4>
+          <ul>
+            <li><span style="color: #fff; font-weight: 700;">Yuji Itadori</span></li>
+            <li><a href="mailto:auroldlife2027008869.1@gmail.com" style="color: var(--frost-blue); font-weight: 700;">auroldlife2027008869.1@gmail.com</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <ul>
+            <li><a href="javascript:void(0)" onclick="navigateTo('privacy')">Privacy Policy</a></li>
+            <li><a href="javascript:void(0)" onclick="navigateTo('terms')">Terms of Service</a></li>
+            <li><a href="javascript:void(0)" onclick="navigateTo('dmca')">DMCA &amp; Copyright</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>&copy; 2026 VIDORA. Developed by Yuji Itadori.</div>
+        <div>Contact: auroldlife2027008869.1@gmail.com</div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    let currentView = 'home';
+    let complainOpen = false;
+    let selectedComplainOption = null;
+    let complainSubmitting = false;
+    let savedScrollY = 0;
+    let isDownloading = false;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('show');
+      }, 3200);
+    }
+
+    /* Winter Snowfall + Ice Crystals */
+    const canvas = document.getElementById('snowCanvas');
+    const ctx = canvas.getContext('2d');
+    let width = 0, height = 0;
+
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    const isMobile = () => window.innerWidth < 680;
+    const flakes = [];
+    const crystals = [];
+
+    function initWinterParticles() {
+      flakes.length = 0;
+      crystals.length = 0;
+      const flakeTotal = isMobile() ? 45 : 80;
+      const crystalTotal = isMobile() ? 10 : 18;
+
+      for (let i = 0; i < flakeTotal; i++) {
+        flakes.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 2.6 + 0.8,
+          speedY: Math.random() * 1.1 + 0.45,
+          drift: Math.random() * Math.PI * 2,
+          driftSpeed: Math.random() * 0.02 + 0.008,
+          opacity: Math.random() * 0.55 + 0.25
+        });
+      }
+
+      for (let i = 0; i < crystalTotal; i++) {
+        crystals.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          size: Math.random() * 6 + 4,
+          speedY: Math.random() * 0.75 + 0.35,
+          speedX: (Math.random() - 0.5) * 0.4,
+          angle: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 0.015,
+          opacity: Math.random() * 0.4 + 0.2
+        });
+      }
+    }
+    initWinterParticles();
+
+    function drawSnowCrystal(x, y, radius, angle, opacity) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.strokeStyle = `rgba(186, 230, 253, ${opacity})`;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const theta = (Math.PI / 3) * i;
+        const cos = Math.cos(theta), sin = Math.sin(theta);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(cos * radius, sin * radius);
+        const bx = cos * (radius * 0.55), by = sin * (radius * 0.55), bl = radius * 0.32;
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(theta + 0.55) * bl, by + Math.sin(theta + 0.55) * bl);
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(theta - 0.55) * bl, by + Math.sin(theta - 0.55) * bl);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderWinter() {
+      ctx.clearRect(0, 0, width, height);
+      for (let i = 0; i < flakes.length; i++) {
+        const f = flakes[i];
+        f.drift += f.driftSpeed;
+        f.y += f.speedY;
+        f.x += Math.sin(f.drift) * 0.55;
+        if (f.y > height + 10) { f.y = -10; f.x = Math.random() * width; }
+        if (f.x > width + 10) f.x = -10;
+        if (f.x < -10) f.x = width + 10;
+        ctx.beginPath();
+        ctx.fillStyle = `rgba(240, 249, 255, ${f.opacity})`;
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (let i = 0; i < crystals.length; i++) {
+        const c = crystals[i];
+        c.y += c.speedY;
+        c.x += c.speedX;
+        c.angle += c.spin;
+        if (c.y > height + 20) { c.y = -20; c.x = Math.random() * width; }
+        if (c.x > width + 20) c.x = -20;
+        if (c.x < -20) c.x = width + 20;
+        drawSnowCrystal(c.x, c.y, c.size, c.angle, c.opacity);
+      }
+      requestAnimationFrame(renderWinter);
+    }
+    renderWinter();
+
+    /* SPA Navigation + Direct View Switch */
+    function showView(viewId) {
+      currentView = document.getElementById('view-' + viewId) ? viewId : 'home';
+      document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById('view-' + currentView);
+      window.scrollTo(0, 0);
+      void target.offsetWidth;
+      target.classList.add('active');
+    }
+
+    function navigateTo(viewId, push = true) {
+      showView(viewId);
+      if (push) {
+        const hash = currentView === 'home' ? '#home' : '#' + currentView;
+        history.pushState({ view: currentView }, '', hash);
+      }
+    }
+
+    function goBackHome() {
+      if (history.state && history.state.view && history.state.view !== 'home') {
+        history.back();
+      } else {
+        navigateTo('home');
+      }
+    }
+
+    /* Background Scroll Lock Helpers */
+    function lockBackgroundScroll() {
+      savedScrollY = window.scrollY || window.pageYOffset || 0;
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+      document.body.style.position = 'fixed';
+      document.body.style.top = `-${savedScrollY}px`;
+      document.body.style.left = '0';
+      document.body.style.right = '0';
+      document.body.style.width = '100%';
+    }
+
+    function unlockBackgroundScroll() {
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+      document.body.style.position = '';
+      document.body.style.top = '';
+      document.body.style.left = '';
+      document.body.style.right = '';
+      document.body.style.width = '';
+      window.scrollTo(0, savedScrollY);
+    }
+
+    /* Complain Modal Open / Select / Submit / Back Button Close */
+    function openComplainModal() {
+      if (complainOpen) return;
+      complainOpen = true;
+      complainSubmitting = false;
+      selectedComplainOption = null;
+
+      document.querySelectorAll('.complain-option-btn').forEach(btn => {
+        btn.classList.remove('selected');
+        btn.querySelector('.complain-check').innerHTML = '';
+      });
+
+      const submitBtn = document.getElementById('complainSubmitBtn');
+      submitBtn.classList.remove('ready', 'submitted', 'shake');
+
+      lockBackgroundScroll();
+
+      const overlay = document.getElementById('complainOverlay');
+      overlay.style.display = 'flex';
+      requestAnimationFrame(() => overlay.classList.add('open'));
+
+      history.pushState({ view: currentView, modal: 'complain' }, '', '#complain');
+    }
+
+    function hideComplainUI() {
+      if (!complainOpen) return;
+      complainOpen = false;
+      complainSubmitting = false;
+      const overlay = document.getElementById('complainOverlay');
+      overlay.classList.remove('open');
+      unlockBackgroundScroll();
+      setTimeout(() => {
+        if (!complainOpen) overlay.style.display = 'none';
+      }, 240);
+    }
+
+    function closeComplainModal() {
+      if (!complainOpen || complainSubmitting) return;
+      if (history.state && history.state.modal === 'complain') {
+        history.back();
+      } else {
+        hideComplainUI();
+      }
+    }
+
+    function selectComplainOption(btn) {
+      if (complainSubmitting) return;
+      document.querySelectorAll('.complain-option-btn').forEach(b => {
+        b.classList.remove('selected');
+        b.querySelector('.complain-check').innerHTML = '';
+      });
+      btn.classList.add('selected');
+      btn.querySelector('.complain-check').innerHTML = `
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      `;
+      selectedComplainOption = btn.querySelector('span').textContent;
+      document.getElementById('complainSubmitBtn').classList.add('ready');
+    }
+
+    function submitComplainForm() {
+      if (complainSubmitting) return;
+      const submitBtn = document.getElementById('complainSubmitBtn');
+
+      if (!selectedComplainOption) {
+        submitBtn.classList.remove('shake');
+        void submitBtn.offsetWidth;
+        submitBtn.classList.add('shake');
+        showToast('Please select an issue first.');
+        return;
+      }
+
+      complainSubmitting = true;
+      submitBtn.classList.add('submitted');
+
+      setTimeout(() => {
+        complainSubmitting = false;
+        if (history.state && history.state.modal === 'complain') {
+          history.back();
+        } else {
+          hideComplainUI();
+        }
+        setTimeout(() => {
+          showToast('Thanks for feedback!');
+        }, 160);
+      }, 720);
+    }
+
+    window.addEventListener('popstate', (e) => {
+      if (complainOpen) {
+        hideComplainUI();
+        return;
+      }
+      const viewId = (e.state && e.state.view) || (location.hash && location.hash !== '#complain' ? location.hash.slice(1) : 'home');
+      showView(viewId);
+    });
+
+    /* Clipboard Paste */
+    async function pasteClipboard() {
+      try {
+        if (!navigator.clipboard) {
+          showToast("Please paste the link manually.");
+          return;
+        }
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          document.getElementById('tiktokUrlInput').value = text.trim();
+          showToast("Link pasted!");
+        } else {
+          showToast("Clipboard is empty.");
+        }
+      } catch (e) {
+        showToast("Tap the Freeze Box and paste manually.");
+      }
+    }
+
+    document.getElementById('tiktokUrlInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        fetchTikTokVideo();
+      }
+    });
+
+    /* Center Result Box Smoothly Below Sticky Navbar */
+    function centerResultBox(container) {
+      requestAnimationFrame(() => {
+        const navH = document.querySelector('.navbar')?.offsetHeight || 64;
+        const rect = container.getBoundingClientRect();
+        const avail = window.innerHeight - navH;
+        const topGap = avail > rect.height ? (avail - rect.height) / 2 : 12;
+        const targetY = window.scrollY + rect.top - navH - topGap;
+        window.scrollTo({
+          top: Math.max(0, targetY),
+          behavior: 'smooth'
+        });
+      });
+    }
+
+    /* Live TikTok Fetcher */
+    async function fetchTikTokVideo() {
+      const input = document.getElementById('tiktokUrlInput');
+      const url = input.value.trim();
+
+      if (!url) {
+        showToast("Please paste a valid TikTok link first!");
+        input.focus();
+        return;
+      }
+
+      const fetchBtn = document.getElementById('fetchBtn');
+      const btnText = document.getElementById('fetchBtnText');
+      const btnIcon = document.getElementById('fetchBtnIcon');
+
+      fetchBtn.disabled = true;
+      btnText.textContent = "Fetching...";
+      btnIcon.outerHTML = `<div id="fetchBtnIcon" class="spinner"></div>`;
+
+      try {
+        const res = await fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(url)}`);
+        const json = await res.json();
+
+        if (json.code === 0 && json.data) {
+          const d = json.data;
+          document.getElementById('mediaCover').src = d.cover || d.origin_cover || '';
+          document.getElementById('authorAvatar').src = d.author?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=60';
+          document.getElementById('authorNick').textContent = `@${d.author?.unique_id || d.author?.nickname || 'creator'}`;
+          document.getElementById('videoTitle').textContent = d.title || 'TikTok Video';
+          document.getElementById('videoStats').textContent = `${(d.play_count || 0).toLocaleString()} plays • ${(d.digg_count || 0).toLocaleString()} likes`;
+
+          const formats = [
+            {
+              id: 'hd',
+              title: 'No Watermark HD',
+              styleClass: 'fmt-gold',
+              url: d.hdplay || d.play,
+              filename: `TikTok_${d.id}_NoWatermark_HD.mp4`
+            },
+            {
+              id: 'nowm',
+              title: 'No Watermark',
+              styleClass: 'fmt-green',
+              url: d.play,
+              filename: `TikTok_${d.id}_NoWatermark.mp4`
+            },
+            {
+              id: 'audio',
+              title: 'Audio mp3',
+              styleClass: 'fmt-pinkpurple',
+              url: d.music,
+              filename: `TikTok_${d.id}_Audio.mp3`
+            }
+          ];
+
+          renderFormatActionButtons(formats);
+          const container = document.getElementById('resultContainer');
+          container.style.display = 'block';
+          centerResultBox(container);
+        } else {
+          throw new Error(json.msg || "Could not retrieve TikTok video. Make sure the video is public.");
+        }
+      } catch (err) {
+        showToast("Error: " + err.message);
+      } finally {
+        fetchBtn.disabled = false;
+        btnText.textContent = "Fetch";
+        const iconEl = document.getElementById('fetchBtnIcon');
+        if (iconEl) {
+          iconEl.outerHTML = `
+            <svg id="fetchBtnIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <polyline points="19 12 12 19 5 12"></polyline>
+            </svg>`;
+        }
+      }
+    }
+
+    /* Direct-Download Colored Format Buttons (Scroll-Safe) */
+    function renderFormatActionButtons(formats) {
+      const container = document.getElementById('formatGrid');
+      container.innerHTML = '';
+
+      formats.forEach((fmt) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `format-btn ${fmt.styleClass}`;
+        btn.textContent = fmt.title;
+
+        let startX = 0, startY = 0, moved = false;
+        btn.addEventListener('touchstart', (e) => {
+          moved = false;
+          if (e.touches && e.touches[0]) {
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+          }
+        }, { passive: true });
+
+        btn.addEventListener('touchmove', (e) => {
+          if (e.touches && e.touches[0]) {
+            const dx = Math.abs(e.touches[0].clientX - startX);
+            const dy = Math.abs(e.touches[0].clientY - startY);
+            if (dx > 8 || dy > 8) moved = true;
+          }
+        }, { passive: true });
+
+        btn.addEventListener('click', (e) => {
+          if (moved) {
+            e.preventDefault();
+            return;
+          }
+          triggerDirectDownload(fmt, btn);
+        });
+
+        container.appendChild(btn);
+      });
+    }
+
+    /* Real-Time Ice-to-Fire Download */
+    async function triggerDirectDownload(fmt, clickedBtn) {
+      if (isDownloading) return;
+      if (!fmt || !fmt.url) {
+        showToast("Media link unavailable for this format.");
+        return;
+      }
+
+      isDownloading = true;
+      const allBtns = document.querySelectorAll('#formatGrid .format-btn');
+      allBtns.forEach(b => b.disabled = true);
+      clickedBtn.classList.add('downloading-now');
+      const originalLabel = clickedBtn.textContent;
+      clickedBtn.textContent = 'Downloading...';
+
+      const bar = document.getElementById('progressBar');
+      const fill = document.getElementById('progressFill');
+      const statusRow = document.getElementById('progressStatusRow');
+      const statusText = document.getElementById('progressStatusText');
+      const percentText = document.getElementById('progressPercentText');
+
+      const setProgress = (pct, label) => {
+        const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+        fill.style.width = clamped + '%';
+        percentText.textContent = clamped + '%';
+        if (label) statusText.textContent = label;
+      };
+
+      bar.style.display = 'block';
+      statusRow.style.display = 'flex';
+      setProgress(5, `Starting ${fmt.title}...`);
+
+      let currentPct = 5;
+      let connectTimer = setInterval(() => {
+        if (currentPct < 24) {
+          currentPct += 2;
+          setProgress(currentPct, 'Connecting to media server...');
+        }
+      }, 130);
+
+      try {
+        const response = await fetch(fmt.url);
+        if (!response.ok) throw new Error('Stream unavailable');
+
+        clearInterval(connectTimer);
+        const contentLength = Number(response.headers.get('content-length')) || 0;
+
+        if (response.body && response.body.getReader) {
+          const reader = response.body.getReader();
+          const chunks = [];
+          let received = 0;
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            chunks.push(value);
+            received += value.length;
+
+            if (contentLength > 0) {
+              const realPct = 24 + (received / contentLength) * 74;
+              currentPct = Math.max(currentPct, realPct);
+              const mbLoaded = (received / (1024 * 1024)).toFixed(1);
+              const mbTotal = (contentLength / (1024 * 1024)).toFixed(1);
+              setProgress(currentPct, `Receiving stream (${mbLoaded} / ${mbTotal} MB)...`);
+            } else {
+              currentPct = Math.min(94, currentPct + 3);
+              const mbLoaded = (received / (1024 * 1024)).toFixed(1);
+              setProgress(currentPct, `Downloading stream (${mbLoaded} MB)...`);
+            }
+          }
+
+          setProgress(100, 'Saving file to device...');
+          const blob = new Blob(chunks);
+          const blobUrl = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = blobUrl;
+          a.download = fmt.filename;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => {
+            window.URL.revokeObjectURL(blobUrl);
+            a.remove();
+          }, 1000);
+          showToast('Download started!');
+        } else {
+          const blob = await response.blob();
+          setProgress(100, 'Saving file to device...');
+          const blobUrl = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = blobUrl;
+          a.download = fmt.filename;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => {
+            window.URL.revokeObjectURL(blobUrl);
+            a.remove();
+          }, 1000);
+          showToast('Download started!');
+        }
+      } catch (err) {
+        clearInterval(connectTimer);
+        await new Promise(resolve => {
+          const fallbackTimer = setInterval(() => {
+            currentPct = Math.min(100, currentPct + 12);
+            setProgress(currentPct, currentPct < 100 ? 'Handing off to browser downloader...' : 'Starting download...');
+            if (currentPct >= 100) {
+              clearInterval(fallbackTimer);
+              resolve();
+            }
+          }, 130);
+        });
+
+        const a = document.createElement('a');
+        a.href = fmt.url;
+        a.setAttribute('download', fmt.filename);
+        a.setAttribute('target', '_blank');
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('Download started!');
+      } finally {
+        setTimeout(() => {
+          bar.style.display = 'none';
+          statusRow.style.display = 'none';
+          fill.style.width = '0%';
+          allBtns.forEach(b => b.disabled = false);
+          clickedBtn.classList.remove('downloading-now');
+          clickedBtn.textContent = originalLabel;
+          isDownloading = false;
+        }, 850);
+      }
+    }
+
+    function toggleFaq(el) {
+      el.closest('.faq-item').classList.toggle('active');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try { localStorage.removeItem('vidora_winter_hist'); } catch (e) {}
+      const rawHash = location.hash ? location.hash.slice(1) : 'home';
+      const initialView = (rawHash === 'complain') ? 'home' : rawHash;
+      history.replaceState({ view: initialView }, '', '#' + initialView);
+      showView(initialView);
+    });
+  </script>
+</body>
+</html>
