@@ -326,20 +326,11 @@
     }
 
     @keyframes sparkRise {
-      0% {
-        transform: translate(0, 0) scale(1);
-        opacity: 1;
-      }
-      55% {
-        opacity: 0.95;
-      }
-      100% {
-        transform: translate(var(--dx, 10px), var(--dy, -44px)) scale(0.15);
-        opacity: 0;
-      }
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      55% { opacity: 0.95; }
+      100% { transform: translate(var(--dx, 10px), var(--dy, -44px)) scale(0.15); opacity: 0; }
     }
 
-    /* KHATARNAK 3-SECOND FIRE MODE ON WINTER FROST ENGINE */
     .winter-frost-box.fire-active {
       background: linear-gradient(135deg, #2D0602 0%, #9A1B08 42%, #EA580C 78%, #F97316 100%);
       border-color: #FED7AA;
@@ -348,10 +339,7 @@
       animation: fireBadgeBlaze 0.24s ease-in-out infinite alternate, fireHeatShake 0.16s ease-in-out infinite alternate;
     }
 
-    .winter-frost-box.fire-active .frost-badge-icon {
-      display: none;
-    }
-
+    .winter-frost-box.fire-active .frost-badge-icon { display: none; }
     .winter-frost-box.fire-active .fire-badge-icon {
       display: inline-block;
       filter: drop-shadow(0 0 8px #FF9800) drop-shadow(0 0 14px #FF2200);
@@ -739,12 +727,72 @@
       font-size: 1.15rem;
       font-weight: 700;
       line-height: 1.4;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
       word-break: break-word;
+    }
+
+    /* VERIFIED STREAM METADATA BAR */
+    .stream-meta-panel {
+      display: none;
+      background: rgba(15, 23, 42, 0.58);
+      border: 1px solid var(--border-frost);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .stream-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      align-items: center;
+    }
+
+    .stream-meta-row strong {
+      color: var(--ice-white);
+      font-weight: 700;
+    }
+
+    .stream-formats-line {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .format-chip-btn {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(125, 211, 252, 0.3);
+      color: var(--frost-blue);
+      border-radius: var(--radius-full);
+      padding: 3px 9px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .format-chip-btn:hover:not(:disabled) {
+        background: rgba(56, 189, 248, 0.25);
+        border-color: var(--ice-cyan);
+        color: #FFFFFF;
+      }
+    }
+
+    .format-chip-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
     /* DIRECT-DOWNLOAD COLORED BUTTONS */
@@ -757,22 +805,31 @@
 
     .format-btn {
       border-radius: var(--radius-md);
-      padding: 16px 12px;
+      padding: 12px 10px;
       cursor: pointer;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 3px;
       text-align: center;
-      font-size: 0.96rem;
+      font-size: 0.94rem;
       font-weight: 900;
-      letter-spacing: 0.25px;
+      letter-spacing: 0.2px;
       position: relative;
       overflow: hidden;
       user-select: none;
       touch-action: pan-y;
-      min-height: 54px;
+      min-height: 58px;
       transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease, opacity 0.2s ease;
+    }
+
+    .format-btn-sub {
+      font-size: 0.69rem;
+      font-weight: 700;
+      line-height: 1.25;
+      opacity: 0.88;
+      letter-spacing: 0;
     }
 
     .format-btn:disabled {
@@ -780,12 +837,21 @@
       cursor: not-allowed;
     }
 
+    .format-btn.hd-unavailable {
+      opacity: 0.78 !important;
+      filter: grayscale(0.45);
+      cursor: not-allowed;
+    }
+
+    .format-btn.hd-unavailable::after {
+      display: none;
+    }
+
     .format-btn.downloading-now {
       opacity: 1 !important;
       transform: scale(0.98);
     }
 
-    /* 1. No Watermark HD — Golden Premium Look */
     .format-btn.fmt-gold {
       background: linear-gradient(135deg, #FFE066 0%, #F59E0B 58%, #D97706 100%);
       border: 1.5px solid #FFF3B0;
@@ -806,7 +872,6 @@
       pointer-events: none;
     }
 
-    /* 2. No Watermark — Light Green (Khalka Green) Look */
     .format-btn.fmt-green {
       background: linear-gradient(135deg, #A7F3D0 0%, #6EE7B7 55%, #34D399 100%);
       border: 1.5px solid #ECFDF5;
@@ -814,7 +879,6 @@
       box-shadow: 0 6px 22px rgba(52, 211, 153, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.72);
     }
 
-    /* 3. Audio mp3 — Pink-Purple Look with Black Text */
     .format-btn.fmt-pinkpurple {
       background: linear-gradient(135deg, #F9A8D4 0%, #D8B4FE 52%, #C084FC 100%);
       border: 1.5px solid #FDF4FF;
@@ -1433,13 +1497,8 @@
       display: none;
     }
 
-    .btn-complain-submit.submitted .submit-btn-label {
-      display: none;
-    }
-
-    .btn-complain-submit.submitted .submit-tick-svg {
-      display: block;
-    }
+    .btn-complain-submit.submitted .submit-btn-label { display: none; }
+    .btn-complain-submit.submitted .submit-tick-svg { display: block; }
 
     .submit-tick-path {
       stroke-dasharray: 32;
@@ -1810,10 +1869,16 @@
             <div class="media-details">
               <div>
                 <div class="media-tags">
-                  <span class="tag-clean">VERIFIED CLEAN MP4</span>
+                  <span class="tag-clean" id="verifiedTag">VERIFIED CLEAN MP4</span>
                   <span style="font-size: 0.8rem; color: var(--text-muted);" id="videoStats">0 plays</span>
                 </div>
                 <h3 class="video-title" id="videoTitle">TikTok Video Title</h3>
+
+                <!-- Verified Stream Metadata & Available Formats -->
+                <div class="stream-meta-panel" id="streamMetaPanel">
+                  <div class="stream-meta-row" id="streamMetaDetails"></div>
+                  <div class="stream-formats-line" id="streamFormatsList"></div>
+                </div>
               </div>
 
               <div>
@@ -1899,7 +1964,7 @@
           <div class="seo-guide-grid">
             <div class="seo-guide-block">
               <h3>Crisp No Watermark HD MP4</h3>
-              <p>Retrieves the cleanest available source stream directly from content delivery nodes, preserving sharp 1080p/720p resolution and smooth frame rates for offline playback or personal archiving.</p>
+              <p>Retrieves the cleanest available source stream directly from content delivery nodes, preserving sharp 1080p/2K/4K resolution and smooth frame rates when available for offline playback or personal archiving.</p>
             </div>
             <div class="seo-guide-block">
               <h3>Instant MP3 Soundtrack Extraction</h3>
@@ -1943,7 +2008,7 @@
               <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </div>
             <div class="faq-answer">
-              <strong>No Watermark HD</strong> selects the highest available bitrate and original full-HD stream for maximum sharpness. <strong>No Watermark</strong> provides the standard compressed clean MP4, which is smaller in file size and ideal when saving mobile data.
+              <strong>No Watermark HD</strong> selects the genuinely highest available resolution and bitrate stream (such as verified 1080p, 2K, or 4K when provided by the source). <strong>No Watermark</strong> preserves the original standard clean MP4 stream. If no genuinely higher HD stream exists for a clip, VIDORA honestly reports "Original HD quality unavailable".
             </div>
           </div>
 
@@ -1953,7 +2018,7 @@
               <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </div>
             <div class="faq-answer">
-              Yes. After fetching any TikTok link, simply tap the pink-purple <strong>Audio mp3</strong> button to download the original soundtrack directly as an MP3 file.
+              Yes. After fetching any TikTok link, simply tap the pink-purple <strong>Audio mp3</strong> button to download the original soundtrack directly.
             </div>
           </div>
 
@@ -2072,11 +2137,11 @@
         </div>
         <div class="saas-card">
           <h3>CDN Handshake</h3>
-          <p>Connects to high-speed media delivery nodes to retrieve clean MP4 and MP3 stream URLs in original bitrate.</p>
+          <p>Connects to high-speed media delivery nodes and probes real MP4 metadata for clean MP4 and MP3 streams.</p>
         </div>
         <div class="saas-card">
           <h3>Real-Time Stream Save</h3>
-          <p>Tracks real-time chunk transfer progress and writes the completed file directly into your device's local Downloads folder.</p>
+          <p>Tracks real-time chunk transfer progress and writes the untouched original file directly into your device's Downloads folder.</p>
         </div>
       </div>
 
@@ -2432,12 +2497,10 @@
 
       badge.classList.add('fire-active');
 
-      // Initial burst of fire sparks
       for (let i = 0; i < 10; i++) {
         setTimeout(() => spawnFrostSpark(sparksContainer), i * 35);
       }
 
-      // Continuous roaring sparks for 3 seconds
       frostSparkInterval = setInterval(() => {
         spawnFrostSpark(sparksContainer);
         spawnFrostSpark(sparksContainer);
@@ -2755,7 +2818,338 @@
       });
     }
 
-    /* Live TikTok Fetcher */
+    /* ========================================================================
+       METADATA FORMATTING + IN-BROWSER MP4 PROBING FALLBACK (STATIC MODE)
+       ======================================================================== */
+    function formatBytes(bytes) {
+      if (!bytes || bytes <= 0) return '';
+      if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+      return Math.round(bytes / 1024) + ' KB';
+    }
+
+    function formatBitrate(bps) {
+      if (!bps || bps <= 0) return '';
+      if (bps >= 1000000) return (bps / 1000000).toFixed(2) + ' Mbps';
+      return Math.round(bps / 1000) + ' kbps';
+    }
+
+    function buildStreamSpecSummary(stream) {
+      if (!stream) return '';
+      const parts = [];
+      if (stream.resolution) parts.push(stream.resolution);
+      else if (stream.qualityLabel && stream.qualityLabel !== 'Standard') parts.push(stream.qualityLabel);
+      if (stream.fps) parts.push(`${Math.round(stream.fps * 10) / 10}fps`);
+      if (stream.bitrate) parts.push(formatBitrate(stream.bitrate));
+      if (stream.fileSize) parts.push(formatBytes(stream.fileSize));
+      return parts.join(' • ');
+    }
+
+    function readAsciiView(view, offset, len) {
+      let s = '';
+      for (let i = 0; i < len && offset + i < view.byteLength; i++) {
+        s += String.fromCharCode(view.getUint8(offset + i));
+      }
+      return s;
+    }
+
+    function parseBrowserMp4Boxes(view, start, end) {
+      const boxes = [];
+      let pos = start;
+      while (pos + 8 <= end) {
+        let size = view.getUint32(pos, false);
+        const type = readAsciiView(view, pos + 4, 4);
+        let hdrLen = 8;
+        if (size === 1) {
+          if (pos + 16 > end) break;
+          size = view.getUint32(pos + 8, false) * 4294967296 + view.getUint32(pos + 12, false);
+          hdrLen = 16;
+        } else if (size === 0) {
+          size = end - pos;
+        }
+        if (size < hdrLen) break;
+        const boxEnd = pos + size;
+        boxes.push({
+          type,
+          payloadStart: pos + hdrLen,
+          end: Math.min(boxEnd, end),
+          complete: boxEnd <= end
+        });
+        if (boxEnd > end) break;
+        pos = boxEnd;
+      }
+      return boxes;
+    }
+
+    function findBrowserMp4Boxes(view, start, end, target, out = []) {
+      const containers = new Set(['moov', 'trak', 'mdia', 'minf', 'stbl', 'edts']);
+      for (const b of parseBrowserMp4Boxes(view, start, end)) {
+        if (b.type === target) out.push(b);
+        if (containers.has(b.type) && b.complete) {
+          findBrowserMp4Boxes(view, b.payloadStart, b.end, target, out);
+        }
+      }
+      return out;
+    }
+
+    function parseBrowserMp4Buffer(arrayBuf) {
+      const res = { width: 0, height: 0, fps: 0, durationSec: 0, codec: '' };
+      if (!arrayBuf || arrayBuf.byteLength < 16) return res;
+      const view = new DataView(arrayBuf);
+      const top = parseBrowserMp4Boxes(view, 0, view.byteLength);
+      const moov = top.find((b) => b.type === 'moov' && b.complete);
+      if (!moov) return res;
+
+      const mvhds = findBrowserMp4Boxes(view, moov.payloadStart, moov.end, 'mvhd');
+      if (mvhds.length) {
+        const p = mvhds[0].payloadStart;
+        const v = view.getUint8(p);
+        if (v === 0 && p + 20 <= mvhds[0].end) {
+          const ts = view.getUint32(p + 12, false);
+          const dur = view.getUint32(p + 16, false);
+          if (ts > 0 && dur > 0) res.durationSec = dur / ts;
+        }
+      }
+
+      const traks = findBrowserMp4Boxes(view, moov.payloadStart, moov.end, 'trak');
+      for (const trak of traks) {
+        const hdlrs = findBrowserMp4Boxes(view, trak.payloadStart, trak.end, 'hdlr');
+        const isVide = hdlrs.some((h) => h.payloadStart + 12 <= h.end && readAsciiView(view, h.payloadStart + 8, 4) === 'vide');
+        if (!isVide) continue;
+
+        const tkhds = findBrowserMp4Boxes(view, trak.payloadStart, trak.end, 'tkhd');
+        if (tkhds.length) {
+          const p = tkhds[0].payloadStart;
+          const v = view.getUint8(p);
+          const wo = v === 1 ? p + 88 : p + 76;
+          if (wo + 8 <= tkhds[0].end) {
+            const w = Math.round(view.getUint32(wo, false) / 65536);
+            const h = Math.round(view.getUint32(wo + 4, false) / 65536);
+            if (w > 0 && h > 0) { res.width = w; res.height = h; }
+          }
+        }
+
+        const stsds = findBrowserMp4Boxes(view, trak.payloadStart, trak.end, 'stsd');
+        if (stsds.length && stsds[0].payloadStart + 44 <= stsds[0].end) {
+          const p = stsds[0].payloadStart;
+          const rawC = readAsciiView(view, p + 12, 4).toLowerCase();
+          res.codec = rawC.startsWith('avc') ? 'h264' : (rawC.startsWith('hvc') || rawC.startsWith('hev')) ? 'h265' : rawC;
+          if (!res.width || !res.height) {
+            const cw = view.getUint16(p + 40, false);
+            const ch = view.getUint16(p + 42, false);
+            if (cw > 0 && ch > 0) { res.width = cw; res.height = ch; }
+          }
+        }
+
+        let ts = 0;
+        const mdhds = findBrowserMp4Boxes(view, trak.payloadStart, trak.end, 'mdhd');
+        if (mdhds.length) {
+          const p = mdhds[0].payloadStart;
+          const v = view.getUint8(p);
+          if (v === 0 && p + 20 <= mdhds[0].end) ts = view.getUint32(p + 12, false);
+          else if (v === 1 && p + 32 <= mdhds[0].end) ts = view.getUint32(p + 20, false);
+        }
+        const sttss = findBrowserMp4Boxes(view, trak.payloadStart, trak.end, 'stts');
+        if (sttss.length && ts > 0 && sttss[0].payloadStart + 8 <= sttss[0].end) {
+          const p = sttss[0].payloadStart;
+          const count = Math.min(view.getUint32(p + 4, false), 2048);
+          let samples = 0, ticks = 0, ep = p + 8;
+          for (let i = 0; i < count && ep + 8 <= sttss[0].end; i++) {
+            const sc = view.getUint32(ep, false);
+            const sd = view.getUint32(ep + 4, false);
+            samples += sc;
+            ticks += sc * sd;
+            ep += 8;
+          }
+          if (samples > 0 && ticks > 0) {
+            const fps = (samples * ts) / ticks;
+            if (fps > 1 && fps <= 240) res.fps = Math.round(fps * 100) / 100;
+          }
+        }
+        break;
+      }
+      return res;
+    }
+
+    async function probeStreamMetadataInBrowser(url, reportedSize = 0, durationSec = 0) {
+      const info = {
+        width: 0,
+        height: 0,
+        fps: 0,
+        codec: '',
+        fileSize: Number(reportedSize) || 0,
+        bitrate: 0,
+        durationSec: Number(durationSec) || 0
+      };
+      if (!url) return info;
+
+      try {
+        const r = await fetch(url, { headers: { Range: 'bytes=0-262143' } });
+        if (r.ok || r.status === 206) {
+          const cr = r.headers.get('content-range');
+          const m = cr && cr.match(/\/(\d+)$/);
+          if (m) info.fileSize = Number(m[1]) || info.fileSize;
+          else if (r.status === 200) {
+            info.fileSize = Number(r.headers.get('content-length')) || info.fileSize;
+          }
+          const buf = await r.arrayBuffer();
+          const parsed = parseBrowserMp4Buffer(buf);
+          info.width = parsed.width;
+          info.height = parsed.height;
+          info.fps = parsed.fps;
+          info.codec = parsed.codec;
+          if (parsed.durationSec > 0) info.durationSec = parsed.durationSec;
+        }
+      } catch {}
+
+      if ((!info.width || !info.height) && typeof document !== 'undefined') {
+        await new Promise((resolve) => {
+          const v = document.createElement('video');
+          v.preload = 'metadata';
+          v.muted = true;
+          const timer = setTimeout(() => { v.src = ''; resolve(); }, 4500);
+          v.onloadedmetadata = () => {
+            clearTimeout(timer);
+            if (v.videoWidth && v.videoHeight) {
+              info.width = v.videoWidth;
+              info.height = v.videoHeight;
+            }
+            if (v.duration && isFinite(v.duration)) info.durationSec = v.duration;
+            v.src = '';
+            resolve();
+          };
+          v.onerror = () => { clearTimeout(timer); v.src = ''; resolve(); };
+          v.src = url;
+        });
+      }
+
+      if (info.fileSize > 0 && info.durationSec > 0) {
+        info.bitrate = Math.round((info.fileSize * 8) / info.durationSec);
+      }
+      return info;
+    }
+
+    function tierLabelFromDims(w, h) {
+      const s = w > 0 && h > 0 ? Math.min(w, h) : 0;
+      if (s >= 2160) return '4K (2160p)';
+      if (s >= 1440) return '2K (1440p)';
+      if (s >= 1080) return '1080p HD';
+      if (s >= 720) return '720p HD';
+      if (s > 0) return `${s}p`;
+      return 'Standard';
+    }
+
+    async function fallbackStaticTikWMExtract(url) {
+      const res = await fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(url)}&hd=1`);
+      const json = await res.json();
+      if (json.code !== 0 || !json.data) {
+        throw new Error(json.msg || "Could not retrieve TikTok video. Make sure the video is public.");
+      }
+
+      const d = json.data;
+      if (Array.isArray(d.images) && d.images.length > 0 && !d.play && !d.hdplay) {
+        throw new Error("This post is a photo slideshow without a video stream.");
+      }
+
+      const durationSec = Number(d.duration) || 0;
+      const [stdMeta, hdMeta] = await Promise.all([
+        d.play ? probeStreamMetadataInBrowser(d.play, d.size, durationSec) : Promise.resolve(null),
+        d.hdplay && d.hdplay !== d.play
+          ? probeStreamMetadataInBrowser(d.hdplay, d.hd_size, durationSec)
+          : Promise.resolve(null)
+      ]);
+
+      const standard = d.play ? {
+        source: 'tikwm-standard',
+        qualityLabel: tierLabelFromDims(stdMeta?.width, stdMeta?.height),
+        width: stdMeta?.width || 0,
+        height: stdMeta?.height || 0,
+        resolution: stdMeta?.width && stdMeta?.height ? `${stdMeta.width}×${stdMeta.height}` : '',
+        bitrate: stdMeta?.bitrate || 0,
+        fps: stdMeta?.fps || 0,
+        fileSize: stdMeta?.fileSize || Number(d.size) || 0,
+        codec: stdMeta?.codec || '',
+        format: 'mp4',
+        directUrl: d.play,
+        downloadUrl: d.play,
+        filename: `TikTok_${d.id}_NoWatermark.mp4`
+      } : null;
+
+      let hdAvailable = false;
+      let hdPayload = null;
+
+      if (d.hdplay && standard && d.hdplay !== d.play && hdMeta) {
+        const hdShort = hdMeta.width && hdMeta.height ? Math.min(hdMeta.width, hdMeta.height) : 0;
+        const stdShort = standard.width && standard.height ? Math.min(standard.width, standard.height) : 0;
+
+        const higherRes = hdShort > 0 && stdShort > 0 && hdShort > stdShort && hdShort >= 720;
+        const sameResBetterBitrate =
+          hdShort >= 720 &&
+          hdShort === stdShort &&
+          ((hdMeta.bitrate > 0 && standard.bitrate > 0 && hdMeta.bitrate >= standard.bitrate * 1.15) ||
+            (hdMeta.fileSize > 0 && standard.fileSize > 0 && hdMeta.fileSize >= standard.fileSize * 1.15));
+        const unprobedHigherSize =
+          (hdShort === 0 || stdShort === 0) &&
+          (hdShort === 0 || hdShort >= 720) &&
+          hdMeta.fileSize > 0 &&
+          standard.fileSize > 0 &&
+          hdMeta.fileSize >= standard.fileSize * 1.2;
+
+        if (higherRes || sameResBetterBitrate || unprobedHigherSize) {
+          hdAvailable = true;
+          hdPayload = {
+            source: 'tikwm-hd',
+            qualityLabel: tierLabelFromDims(hdMeta.width, hdMeta.height),
+            width: hdMeta.width,
+            height: hdMeta.height,
+            resolution: hdMeta.width && hdMeta.height ? `${hdMeta.width}×${hdMeta.height}` : '',
+            bitrate: hdMeta.bitrate,
+            fps: hdMeta.fps,
+            fileSize: hdMeta.fileSize,
+            codec: hdMeta.codec,
+            format: 'mp4',
+            directUrl: d.hdplay,
+            downloadUrl: d.hdplay,
+            filename: `TikTok_${d.id}_NoWatermark_HD.mp4`
+          };
+        }
+      }
+
+      const audioUrl = d.music || d.music_info?.play || '';
+      const isM4a = /\.m4a(\?|$)/i.test(audioUrl);
+      const audioExt = isM4a ? 'm4a' : 'mp3';
+
+      return {
+        ok: true,
+        meta: {
+          id: String(d.id || 'tiktok'),
+          title: d.title || 'TikTok Video',
+          cover: d.origin_cover || d.cover || '',
+          durationSec,
+          playCount: Number(d.play_count) || 0,
+          diggCount: Number(d.digg_count) || 0,
+          author: {
+            uniqueId: d.author?.unique_id || 'creator',
+            nickname: d.author?.nickname || d.author?.unique_id || 'creator',
+            avatar: d.author?.avatar || ''
+          }
+        },
+        hdAvailable,
+        hdUnavailableReason: hdAvailable ? '' : 'Original HD quality unavailable',
+        hd: hdPayload,
+        standard,
+        audio: audioUrl ? {
+          format: audioExt,
+          fileSize: 0,
+          title: d.music_info?.title || 'Original Audio',
+          filename: `TikTok_${d.id}_Audio.${audioExt}`,
+          directUrl: audioUrl,
+          downloadUrl: audioUrl
+        } : null,
+        availableFormats: [hdPayload, standard].filter(Boolean)
+      };
+    }
+
+    /* Live TikTok Fetcher (Backend Primary + Static Fallback) */
     async function fetchTikTokVideo() {
       const input = document.getElementById('tiktokUrlInput');
       const url = input.value.trim();
@@ -2775,48 +3169,41 @@
       btnIcon.outerHTML = `<div id="fetchBtnIcon" class="spinner"></div>`;
 
       try {
-        const res = await fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(url)}`);
-        const json = await res.json();
+        let data = null;
+        let useStaticFallback = false;
 
-        if (json.code === 0 && json.data) {
-          const d = json.data;
-          document.getElementById('mediaCover').src = d.cover || d.origin_cover || '';
-          document.getElementById('authorAvatar').src = d.author?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=60';
-          document.getElementById('authorNick').textContent = `@${d.author?.unique_id || d.author?.nickname || 'creator'}`;
-          document.getElementById('videoTitle').textContent = d.title || 'TikTok Video';
-          document.getElementById('videoStats').textContent = `${(d.play_count || 0).toLocaleString()} plays • ${(d.digg_count || 0).toLocaleString()} likes`;
+        try {
+          const apiRes = await fetch('/api/extract', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url })
+          });
 
-          const formats = [
-            {
-              id: 'hd',
-              title: 'No Watermark HD',
-              styleClass: 'fmt-gold',
-              url: d.hdplay || d.play,
-              filename: `TikTok_${d.id}_NoWatermark_HD.mp4`
-            },
-            {
-              id: 'nowm',
-              title: 'No Watermark',
-              styleClass: 'fmt-green',
-              url: d.play,
-              filename: `TikTok_${d.id}_NoWatermark.mp4`
-            },
-            {
-              id: 'audio',
-              title: 'Audio mp3',
-              styleClass: 'fmt-pinkpurple',
-              url: d.music,
-              filename: `TikTok_${d.id}_Audio.mp3`
+          const contentType = apiRes.headers.get('content-type') || '';
+          if (apiRes.status === 404 && !contentType.includes('application/json')) {
+            useStaticFallback = true;
+          } else if (contentType.includes('application/json')) {
+            const parsed = await apiRes.json();
+            if (!apiRes.ok || !parsed.ok) {
+              throw new Error(parsed.error || 'Could not extract TikTok video.');
             }
-          ];
-
-          renderFormatActionButtons(formats);
-          const container = document.getElementById('resultContainer');
-          container.style.display = 'block';
-          centerResultBox(container);
-        } else {
-          throw new Error(json.msg || "Could not retrieve TikTok video. Make sure the video is public.");
+            data = parsed;
+          } else {
+            useStaticFallback = true;
+          }
+        } catch (networkErr) {
+          if (networkErr.name === 'TypeError' || /Failed to fetch|NetworkError/i.test(networkErr.message)) {
+            useStaticFallback = true;
+          } else {
+            throw networkErr;
+          }
         }
+
+        if (useStaticFallback) {
+          data = await fallbackStaticTikWMExtract(url);
+        }
+
+        renderExtractionResult(data);
       } catch (err) {
         showToast("Error: " + err.message);
       } finally {
@@ -2833,6 +3220,127 @@
       }
     }
 
+    function renderExtractionResult(data) {
+      const m = data.meta || {};
+      document.getElementById('mediaCover').src = m.cover || '';
+      document.getElementById('authorAvatar').src =
+        m.author?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=60';
+      document.getElementById('authorNick').textContent = `@${m.author?.uniqueId || m.author?.nickname || 'creator'}`;
+      document.getElementById('videoTitle').textContent = m.title || 'TikTok Video';
+      document.getElementById('videoStats').textContent =
+        `${(m.playCount || 0).toLocaleString()} plays • ${(m.diggCount || 0).toLocaleString()} likes`;
+
+      const verifiedTag = document.getElementById('verifiedTag');
+      if (data.hdAvailable && data.hd) {
+        verifiedTag.textContent = `VERIFIED ${data.hd.qualityLabel.toUpperCase()} MP4`;
+      } else {
+        verifiedTag.textContent = 'VERIFIED CLEAN MP4';
+      }
+
+      const metaPanel = document.getElementById('streamMetaPanel');
+      const metaDetails = document.getElementById('streamMetaDetails');
+      const formatsListEl = document.getElementById('streamFormatsList');
+      const primaryStream = data.hd || data.standard;
+
+      if (primaryStream) {
+        const metaItems = [];
+        if (primaryStream.resolution) {
+          metaItems.push(`<span>Resolution: <strong>${primaryStream.resolution}</strong></span>`);
+        }
+        if (primaryStream.bitrate) {
+          metaItems.push(`<span>Bitrate: <strong>${formatBitrate(primaryStream.bitrate)}</strong></span>`);
+        }
+        if (primaryStream.fps) {
+          metaItems.push(`<span>FPS: <strong>${Math.round(primaryStream.fps * 10) / 10}</strong></span>`);
+        }
+        if (primaryStream.fileSize) {
+          metaItems.push(`<span>Size: <strong>${formatBytes(primaryStream.fileSize)}</strong></span>`);
+        }
+        if (primaryStream.codec) {
+          metaItems.push(`<span>Codec: <strong>${primaryStream.codec.toUpperCase()}</strong></span>`);
+        }
+        metaDetails.innerHTML = metaItems.join('') || '<span>Direct clean MP4 stream verified</span>';
+
+        formatsListEl.innerHTML = '';
+        const list = Array.isArray(data.availableFormats) ? data.availableFormats : [];
+        if (list.length > 0) {
+          const labelSpan = document.createElement('span');
+          labelSpan.textContent = 'Available formats:';
+          formatsListEl.appendChild(labelSpan);
+
+          list.forEach((fmtItem) => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'format-chip-btn';
+            const chipMeta = [
+              fmtItem.resolution || fmtItem.qualityLabel,
+              fmtItem.fps ? `${Math.round(fmtItem.fps)}fps` : '',
+              fmtItem.fileSize ? formatBytes(fmtItem.fileSize) : ''
+            ].filter(Boolean).join(' • ');
+            chip.textContent = chipMeta || 'MP4';
+            chip.title = `Direct stream (${fmtItem.source || 'verified'})`;
+            chip.addEventListener('click', () => {
+              triggerDirectDownload({
+                title: fmtItem.qualityLabel || 'MP4',
+                url: fmtItem.downloadUrl || fmtItem.directUrl,
+                filename: fmtItem.filename
+              }, chip);
+            });
+            formatsListEl.appendChild(chip);
+          });
+          formatsListEl.style.display = 'flex';
+        } else {
+          formatsListEl.style.display = 'none';
+        }
+        metaPanel.style.display = 'block';
+      } else {
+        metaPanel.style.display = 'none';
+      }
+
+      const hdSpec = data.hdAvailable && data.hd ? buildStreamSpecSummary(data.hd) : '';
+      const stdSpec = data.standard ? buildStreamSpecSummary(data.standard) : '';
+      const audioSpec = data.audio
+        ? [data.audio.format ? data.audio.format.toUpperCase() : 'MP3', data.audio.fileSize ? formatBytes(data.audio.fileSize) : 'Original Audio']
+            .filter(Boolean)
+            .join(' • ')
+        : 'Unavailable';
+
+      const formats = [
+        {
+          id: 'hd',
+          title: 'No Watermark HD',
+          subTitle: data.hdAvailable ? (hdSpec || data.hd?.qualityLabel || 'Verified HD') : (data.hdUnavailableReason || 'Original HD quality unavailable'),
+          styleClass: data.hdAvailable ? 'fmt-gold' : 'fmt-gold hd-unavailable',
+          disabled: !data.hdAvailable || !data.hd,
+          url: data.hdAvailable && data.hd ? (data.hd.downloadUrl || data.hd.directUrl) : '',
+          filename: data.hd?.filename || `TikTok_${m.id || 'video'}_HD.mp4`
+        },
+        {
+          id: 'nowm',
+          title: 'No Watermark',
+          subTitle: stdSpec || 'Original Clean MP4',
+          styleClass: 'fmt-green',
+          disabled: !data.standard,
+          url: data.standard ? (data.standard.downloadUrl || data.standard.directUrl) : '',
+          filename: data.standard?.filename || `TikTok_${m.id || 'video'}_NoWatermark.mp4`
+        },
+        {
+          id: 'audio',
+          title: data.audio?.format === 'm4a' ? 'Audio m4a' : 'Audio mp3',
+          subTitle: audioSpec,
+          styleClass: 'fmt-pinkpurple',
+          disabled: !data.audio,
+          url: data.audio ? (data.audio.downloadUrl || data.audio.directUrl) : '',
+          filename: data.audio?.filename || `TikTok_${m.id || 'video'}_Audio.mp3`
+        }
+      ];
+
+      renderFormatActionButtons(formats);
+      const container = document.getElementById('resultContainer');
+      container.style.display = 'block';
+      centerResultBox(container);
+    }
+
     /* Direct-Download Colored Format Buttons (Scroll-Safe) */
     function renderFormatActionButtons(formats) {
       const container = document.getElementById('formatGrid');
@@ -2842,7 +3350,19 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `format-btn ${fmt.styleClass}`;
-        btn.textContent = fmt.title;
+        btn.disabled = Boolean(fmt.disabled);
+
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'format-btn-title';
+        titleSpan.textContent = fmt.title;
+        btn.appendChild(titleSpan);
+
+        if (fmt.subTitle) {
+          const subSpan = document.createElement('span');
+          subSpan.className = 'format-btn-sub';
+          subSpan.textContent = fmt.subTitle;
+          btn.appendChild(subSpan);
+        }
 
         let startX = 0, startY = 0, moved = false;
         btn.addEventListener('touchstart', (e) => {
@@ -2862,7 +3382,7 @@
         }, { passive: true });
 
         btn.addEventListener('click', (e) => {
-          if (moved) {
+          if (moved || fmt.disabled) {
             e.preventDefault();
             return;
           }
@@ -2873,7 +3393,22 @@
       });
     }
 
-    /* Real-Time Ice-to-Fire Download */
+    /* Real-Time Ice-to-Fire Download (Preserves Original Bytes & Accurate Extensions) */
+    function syncFilenameExtension(filename, contentType) {
+      if (!contentType) return filename;
+      const ct = contentType.toLowerCase();
+      if (ct.includes('audio/mp4') || ct.includes('audio/aac') || ct.includes('audio/x-m4a')) {
+        return filename.replace(/\.[a-z0-9]+$/i, '.m4a');
+      }
+      if (ct.includes('audio/mpeg') || ct.includes('audio/mp3')) {
+        return filename.replace(/\.[a-z0-9]+$/i, '.mp3');
+      }
+      if (ct.includes('video/mp4')) {
+        return filename.replace(/\.[a-z0-9]+$/i, '.mp4');
+      }
+      return filename;
+    }
+
     async function triggerDirectDownload(fmt, clickedBtn) {
       if (isDownloading) return;
       if (!fmt || !fmt.url) {
@@ -2882,11 +3417,18 @@
       }
 
       isDownloading = true;
-      const allBtns = document.querySelectorAll('#formatGrid .format-btn');
-      allBtns.forEach(b => b.disabled = true);
+      const allBtns = document.querySelectorAll('#formatGrid .format-btn, #streamFormatsList .format-chip-btn');
+      const prevDisabledState = new Map();
+      allBtns.forEach((b) => {
+        prevDisabledState.set(b, b.disabled);
+        b.disabled = true;
+      });
+
       clickedBtn.classList.add('downloading-now');
-      const originalLabel = clickedBtn.textContent;
-      clickedBtn.textContent = 'Downloading...';
+      const titleEl = clickedBtn.querySelector('.format-btn-title');
+      const originalLabel = titleEl ? titleEl.textContent : clickedBtn.textContent;
+      if (titleEl) titleEl.textContent = 'Downloading...';
+      else clickedBtn.textContent = 'Downloading...';
 
       const bar = document.getElementById('progressBar');
       const fill = document.getElementById('progressFill');
@@ -2919,6 +3461,8 @@
 
         clearInterval(connectTimer);
         const contentLength = Number(response.headers.get('content-length')) || 0;
+        const contentType = response.headers.get('content-type') || '';
+        const finalFilename = syncFilenameExtension(fmt.filename, contentType);
 
         if (response.body && response.body.getReader) {
           const reader = response.body.getReader();
@@ -2936,7 +3480,7 @@
               currentPct = Math.max(currentPct, realPct);
               const mbLoaded = (received / (1024 * 1024)).toFixed(1);
               const mbTotal = (contentLength / (1024 * 1024)).toFixed(1);
-              setProgress(currentPct, `Receiving stream (${mbLoaded} / ${mbTotal} MB)...`);
+              setProgress(currentPct, `Receiving original stream (${mbLoaded} / ${mbTotal} MB)...`);
             } else {
               currentPct = Math.min(94, currentPct + 3);
               const mbLoaded = (received / (1024 * 1024)).toFixed(1);
@@ -2944,12 +3488,12 @@
             }
           }
 
-          setProgress(100, 'Saving file to device...');
-          const blob = new Blob(chunks);
+          setProgress(100, 'Saving original file to device...');
+          const blob = new Blob(chunks, contentType ? { type: contentType } : undefined);
           const blobUrl = window.URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = blobUrl;
-          a.download = fmt.filename;
+          a.download = finalFilename;
           document.body.appendChild(a);
           a.click();
           setTimeout(() => {
@@ -2959,11 +3503,11 @@
           showToast('Download started!');
         } else {
           const blob = await response.blob();
-          setProgress(100, 'Saving file to device...');
+          setProgress(100, 'Saving original file to device...');
           const blobUrl = window.URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = blobUrl;
-          a.download = fmt.filename;
+          a.download = finalFilename;
           document.body.appendChild(a);
           a.click();
           setTimeout(() => {
@@ -2974,7 +3518,7 @@
         }
       } catch (err) {
         clearInterval(connectTimer);
-        await new Promise(resolve => {
+        await new Promise((resolve) => {
           const fallbackTimer = setInterval(() => {
             currentPct = Math.min(100, currentPct + 12);
             setProgress(currentPct, currentPct < 100 ? 'Handing off to browser downloader...' : 'Starting download...');
@@ -2998,9 +3542,12 @@
           bar.style.display = 'none';
           statusRow.style.display = 'none';
           fill.style.width = '0%';
-          allBtns.forEach(b => b.disabled = false);
+          allBtns.forEach((b) => {
+            b.disabled = Boolean(prevDisabledState.get(b));
+          });
           clickedBtn.classList.remove('downloading-now');
-          clickedBtn.textContent = originalLabel;
+          if (titleEl) titleEl.textContent = originalLabel;
+          else clickedBtn.textContent = originalLabel;
           isDownloading = false;
         }, 850);
       }
