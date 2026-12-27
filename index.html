@@ -9,12 +9,10 @@
   <meta name="author" content="Yuji Itadori" />
   <meta name="robots" content="index, follow" />
 
-  <!-- Website Logo / Favicon (Place logo.png in the same folder as index.html) -->
   <link rel="icon" type="image/png" href="logo.png" />
   <link rel="shortcut icon" type="image/png" href="logo.png" />
   <link rel="apple-touch-icon" href="logo.png" />
 
-  <!-- Social Share Metadata -->
   <meta property="og:title" content="VIDORA — Clean & Watermark-Free TikTok HD & MP3 Downloader" />
   <meta property="og:description" content="Download watermark-free TikTok HD MP4 videos and MP3 soundtracks directly to your device gallery in seconds—free and without login." />
   <meta property="og:type" content="website" />
@@ -727,7 +725,7 @@
       font-size: 1.15rem;
       font-weight: 700;
       line-height: 1.4;
-      margin-bottom: 12px;
+      margin-bottom: 16px;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -735,67 +733,7 @@
       word-break: break-word;
     }
 
-    /* VERIFIED STREAM METADATA BAR */
-    .stream-meta-panel {
-      display: none;
-      background: rgba(15, 23, 42, 0.58);
-      border: 1px solid var(--border-frost);
-      border-radius: var(--radius-sm);
-      padding: 9px 12px;
-      margin-bottom: 12px;
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      line-height: 1.5;
-    }
-
-    .stream-meta-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px 12px;
-      align-items: center;
-    }
-
-    .stream-meta-row strong {
-      color: var(--ice-white);
-      font-weight: 700;
-    }
-
-    .stream-formats-line {
-      margin-top: 6px;
-      padding-top: 6px;
-      border-top: 1px solid rgba(148, 163, 184, 0.14);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .format-chip-btn {
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(125, 211, 252, 0.3);
-      color: var(--frost-blue);
-      border-radius: var(--radius-full);
-      padding: 3px 9px;
-      font-size: 0.71rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: var(--transition);
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      .format-chip-btn:hover:not(:disabled) {
-        background: rgba(56, 189, 248, 0.25);
-        border-color: var(--ice-cyan);
-        color: #FFFFFF;
-      }
-    }
-
-    .format-chip-btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    /* DIRECT-DOWNLOAD COLORED BUTTONS */
+    /* DIRECT-DOWNLOAD COLORED BUTTONS (Original Clean Style) */
     .format-btn-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -805,31 +743,22 @@
 
     .format-btn {
       border-radius: var(--radius-md);
-      padding: 12px 10px;
+      padding: 16px 12px;
       cursor: pointer;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
+      gap: 8px;
       text-align: center;
-      font-size: 0.94rem;
+      font-size: 0.96rem;
       font-weight: 900;
-      letter-spacing: 0.2px;
+      letter-spacing: 0.25px;
       position: relative;
       overflow: hidden;
       user-select: none;
       touch-action: pan-y;
-      min-height: 58px;
+      min-height: 54px;
       transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease, opacity 0.2s ease;
-    }
-
-    .format-btn-sub {
-      font-size: 0.69rem;
-      font-weight: 700;
-      line-height: 1.25;
-      opacity: 0.88;
-      letter-spacing: 0;
     }
 
     .format-btn:disabled {
@@ -841,6 +770,7 @@
       opacity: 0.78 !important;
       filter: grayscale(0.45);
       cursor: not-allowed;
+      font-size: 0.82rem;
     }
 
     .format-btn.hd-unavailable::after {
@@ -1855,7 +1785,7 @@
           </div>
         </div>
 
-        <!-- Result Preview Area (Centered on Fetch) -->
+        <!-- Result Preview Area (Original Clean Layout) -->
         <div class="result-container" id="resultContainer">
           <div class="media-layout">
             <div class="thumb-wrap">
@@ -1869,16 +1799,10 @@
             <div class="media-details">
               <div>
                 <div class="media-tags">
-                  <span class="tag-clean" id="verifiedTag">VERIFIED CLEAN MP4</span>
+                  <span class="tag-clean">VERIFIED CLEAN MP4</span>
                   <span style="font-size: 0.8rem; color: var(--text-muted);" id="videoStats">0 plays</span>
                 </div>
                 <h3 class="video-title" id="videoTitle">TikTok Video Title</h3>
-
-                <!-- Verified Stream Metadata & Available Formats -->
-                <div class="stream-meta-panel" id="streamMetaPanel">
-                  <div class="stream-meta-row" id="streamMetaDetails"></div>
-                  <div class="stream-formats-line" id="streamFormatsList"></div>
-                </div>
               </div>
 
               <div>
@@ -2008,7 +1932,7 @@
               <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </div>
             <div class="faq-answer">
-              <strong>No Watermark HD</strong> selects the genuinely highest available resolution and bitrate stream (such as verified 1080p, 2K, or 4K when provided by the source). <strong>No Watermark</strong> preserves the original standard clean MP4 stream. If no genuinely higher HD stream exists for a clip, VIDORA honestly reports "Original HD quality unavailable".
+              <strong>No Watermark HD</strong> selects the highest available bitrate and original HD stream for maximum sharpness. <strong>No Watermark</strong> provides the standard compressed clean MP4, which is smaller in file size and ideal when saving mobile data.
             </div>
           </div>
 
@@ -2137,11 +2061,11 @@
         </div>
         <div class="saas-card">
           <h3>CDN Handshake</h3>
-          <p>Connects to high-speed media delivery nodes and probes real MP4 metadata for clean MP4 and MP3 streams.</p>
+          <p>Connects to high-speed media delivery nodes to retrieve clean MP4 and MP3 stream URLs in original bitrate.</p>
         </div>
         <div class="saas-card">
           <h3>Real-Time Stream Save</h3>
-          <p>Tracks real-time chunk transfer progress and writes the untouched original file directly into your device's Downloads folder.</p>
+          <p>Tracks real-time chunk transfer progress and writes the completed file directly into your device's local Downloads folder.</p>
         </div>
       </div>
 
@@ -2819,31 +2743,8 @@
     }
 
     /* ========================================================================
-       METADATA FORMATTING + IN-BROWSER MP4 PROBING FALLBACK (STATIC MODE)
+       IN-BROWSER MP4 PROBING FALLBACK (STATIC MODE WHEN BACKEND UNAVAILABLE)
        ======================================================================== */
-    function formatBytes(bytes) {
-      if (!bytes || bytes <= 0) return '';
-      if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
-      return Math.round(bytes / 1024) + ' KB';
-    }
-
-    function formatBitrate(bps) {
-      if (!bps || bps <= 0) return '';
-      if (bps >= 1000000) return (bps / 1000000).toFixed(2) + ' Mbps';
-      return Math.round(bps / 1000) + ' kbps';
-    }
-
-    function buildStreamSpecSummary(stream) {
-      if (!stream) return '';
-      const parts = [];
-      if (stream.resolution) parts.push(stream.resolution);
-      else if (stream.qualityLabel && stream.qualityLabel !== 'Standard') parts.push(stream.qualityLabel);
-      if (stream.fps) parts.push(`${Math.round(stream.fps * 10) / 10}fps`);
-      if (stream.bitrate) parts.push(formatBitrate(stream.bitrate));
-      if (stream.fileSize) parts.push(formatBytes(stream.fileSize));
-      return parts.join(' • ');
-    }
-
     function readAsciiView(view, offset, len) {
       let s = '';
       for (let i = 0; i < len && offset + i < view.byteLength; i++) {
@@ -2931,8 +2832,6 @@
         const stsds = findBrowserMp4Boxes(view, trak.payloadStart, trak.end, 'stsd');
         if (stsds.length && stsds[0].payloadStart + 44 <= stsds[0].end) {
           const p = stsds[0].payloadStart;
-          const rawC = readAsciiView(view, p + 12, 4).toLowerCase();
-          res.codec = rawC.startsWith('avc') ? 'h264' : (rawC.startsWith('hvc') || rawC.startsWith('hev')) ? 'h265' : rawC;
           if (!res.width || !res.height) {
             const cw = view.getUint16(p + 40, false);
             const ch = view.getUint16(p + 42, false);
@@ -2975,7 +2874,6 @@
         width: 0,
         height: 0,
         fps: 0,
-        codec: '',
         fileSize: Number(reportedSize) || 0,
         bitrate: 0,
         durationSec: Number(durationSec) || 0
@@ -2996,7 +2894,6 @@
           info.width = parsed.width;
           info.height = parsed.height;
           info.fps = parsed.fps;
-          info.codec = parsed.codec;
           if (parsed.durationSec > 0) info.durationSec = parsed.durationSec;
         }
       } catch {}
@@ -3028,16 +2925,6 @@
       return info;
     }
 
-    function tierLabelFromDims(w, h) {
-      const s = w > 0 && h > 0 ? Math.min(w, h) : 0;
-      if (s >= 2160) return '4K (2160p)';
-      if (s >= 1440) return '2K (1440p)';
-      if (s >= 1080) return '1080p HD';
-      if (s >= 720) return '720p HD';
-      if (s > 0) return `${s}p`;
-      return 'Standard';
-    }
-
     async function fallbackStaticTikWMExtract(url) {
       const res = await fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(url)}&hd=1`);
       const json = await res.json();
@@ -3059,17 +2946,10 @@
       ]);
 
       const standard = d.play ? {
-        source: 'tikwm-standard',
-        qualityLabel: tierLabelFromDims(stdMeta?.width, stdMeta?.height),
         width: stdMeta?.width || 0,
         height: stdMeta?.height || 0,
-        resolution: stdMeta?.width && stdMeta?.height ? `${stdMeta.width}×${stdMeta.height}` : '',
         bitrate: stdMeta?.bitrate || 0,
-        fps: stdMeta?.fps || 0,
         fileSize: stdMeta?.fileSize || Number(d.size) || 0,
-        codec: stdMeta?.codec || '',
-        format: 'mp4',
-        directUrl: d.play,
         downloadUrl: d.play,
         filename: `TikTok_${d.id}_NoWatermark.mp4`
       } : null;
@@ -3097,17 +2977,6 @@
         if (higherRes || sameResBetterBitrate || unprobedHigherSize) {
           hdAvailable = true;
           hdPayload = {
-            source: 'tikwm-hd',
-            qualityLabel: tierLabelFromDims(hdMeta.width, hdMeta.height),
-            width: hdMeta.width,
-            height: hdMeta.height,
-            resolution: hdMeta.width && hdMeta.height ? `${hdMeta.width}×${hdMeta.height}` : '',
-            bitrate: hdMeta.bitrate,
-            fps: hdMeta.fps,
-            fileSize: hdMeta.fileSize,
-            codec: hdMeta.codec,
-            format: 'mp4',
-            directUrl: d.hdplay,
             downloadUrl: d.hdplay,
             filename: `TikTok_${d.id}_NoWatermark_HD.mp4`
           };
@@ -3124,7 +2993,6 @@
           id: String(d.id || 'tiktok'),
           title: d.title || 'TikTok Video',
           cover: d.origin_cover || d.cover || '',
-          durationSec,
           playCount: Number(d.play_count) || 0,
           diggCount: Number(d.digg_count) || 0,
           author: {
@@ -3139,13 +3007,9 @@
         standard,
         audio: audioUrl ? {
           format: audioExt,
-          fileSize: 0,
-          title: d.music_info?.title || 'Original Audio',
           filename: `TikTok_${d.id}_Audio.${audioExt}`,
-          directUrl: audioUrl,
           downloadUrl: audioUrl
-        } : null,
-        availableFormats: [hdPayload, standard].filter(Boolean)
+        } : null
       };
     }
 
@@ -3230,86 +3094,10 @@
       document.getElementById('videoStats').textContent =
         `${(m.playCount || 0).toLocaleString()} plays • ${(m.diggCount || 0).toLocaleString()} likes`;
 
-      const verifiedTag = document.getElementById('verifiedTag');
-      if (data.hdAvailable && data.hd) {
-        verifiedTag.textContent = `VERIFIED ${data.hd.qualityLabel.toUpperCase()} MP4`;
-      } else {
-        verifiedTag.textContent = 'VERIFIED CLEAN MP4';
-      }
-
-      const metaPanel = document.getElementById('streamMetaPanel');
-      const metaDetails = document.getElementById('streamMetaDetails');
-      const formatsListEl = document.getElementById('streamFormatsList');
-      const primaryStream = data.hd || data.standard;
-
-      if (primaryStream) {
-        const metaItems = [];
-        if (primaryStream.resolution) {
-          metaItems.push(`<span>Resolution: <strong>${primaryStream.resolution}</strong></span>`);
-        }
-        if (primaryStream.bitrate) {
-          metaItems.push(`<span>Bitrate: <strong>${formatBitrate(primaryStream.bitrate)}</strong></span>`);
-        }
-        if (primaryStream.fps) {
-          metaItems.push(`<span>FPS: <strong>${Math.round(primaryStream.fps * 10) / 10}</strong></span>`);
-        }
-        if (primaryStream.fileSize) {
-          metaItems.push(`<span>Size: <strong>${formatBytes(primaryStream.fileSize)}</strong></span>`);
-        }
-        if (primaryStream.codec) {
-          metaItems.push(`<span>Codec: <strong>${primaryStream.codec.toUpperCase()}</strong></span>`);
-        }
-        metaDetails.innerHTML = metaItems.join('') || '<span>Direct clean MP4 stream verified</span>';
-
-        formatsListEl.innerHTML = '';
-        const list = Array.isArray(data.availableFormats) ? data.availableFormats : [];
-        if (list.length > 0) {
-          const labelSpan = document.createElement('span');
-          labelSpan.textContent = 'Available formats:';
-          formatsListEl.appendChild(labelSpan);
-
-          list.forEach((fmtItem) => {
-            const chip = document.createElement('button');
-            chip.type = 'button';
-            chip.className = 'format-chip-btn';
-            const chipMeta = [
-              fmtItem.resolution || fmtItem.qualityLabel,
-              fmtItem.fps ? `${Math.round(fmtItem.fps)}fps` : '',
-              fmtItem.fileSize ? formatBytes(fmtItem.fileSize) : ''
-            ].filter(Boolean).join(' • ');
-            chip.textContent = chipMeta || 'MP4';
-            chip.title = `Direct stream (${fmtItem.source || 'verified'})`;
-            chip.addEventListener('click', () => {
-              triggerDirectDownload({
-                title: fmtItem.qualityLabel || 'MP4',
-                url: fmtItem.downloadUrl || fmtItem.directUrl,
-                filename: fmtItem.filename
-              }, chip);
-            });
-            formatsListEl.appendChild(chip);
-          });
-          formatsListEl.style.display = 'flex';
-        } else {
-          formatsListEl.style.display = 'none';
-        }
-        metaPanel.style.display = 'block';
-      } else {
-        metaPanel.style.display = 'none';
-      }
-
-      const hdSpec = data.hdAvailable && data.hd ? buildStreamSpecSummary(data.hd) : '';
-      const stdSpec = data.standard ? buildStreamSpecSummary(data.standard) : '';
-      const audioSpec = data.audio
-        ? [data.audio.format ? data.audio.format.toUpperCase() : 'MP3', data.audio.fileSize ? formatBytes(data.audio.fileSize) : 'Original Audio']
-            .filter(Boolean)
-            .join(' • ')
-        : 'Unavailable';
-
       const formats = [
         {
           id: 'hd',
-          title: 'No Watermark HD',
-          subTitle: data.hdAvailable ? (hdSpec || data.hd?.qualityLabel || 'Verified HD') : (data.hdUnavailableReason || 'Original HD quality unavailable'),
+          title: data.hdAvailable ? 'No Watermark HD' : (data.hdUnavailableReason || 'Original HD quality unavailable'),
           styleClass: data.hdAvailable ? 'fmt-gold' : 'fmt-gold hd-unavailable',
           disabled: !data.hdAvailable || !data.hd,
           url: data.hdAvailable && data.hd ? (data.hd.downloadUrl || data.hd.directUrl) : '',
@@ -3318,7 +3106,6 @@
         {
           id: 'nowm',
           title: 'No Watermark',
-          subTitle: stdSpec || 'Original Clean MP4',
           styleClass: 'fmt-green',
           disabled: !data.standard,
           url: data.standard ? (data.standard.downloadUrl || data.standard.directUrl) : '',
@@ -3326,8 +3113,7 @@
         },
         {
           id: 'audio',
-          title: data.audio?.format === 'm4a' ? 'Audio m4a' : 'Audio mp3',
-          subTitle: audioSpec,
+          title: 'Audio mp3',
           styleClass: 'fmt-pinkpurple',
           disabled: !data.audio,
           url: data.audio ? (data.audio.downloadUrl || data.audio.directUrl) : '',
@@ -3351,18 +3137,7 @@
         btn.type = 'button';
         btn.className = `format-btn ${fmt.styleClass}`;
         btn.disabled = Boolean(fmt.disabled);
-
-        const titleSpan = document.createElement('span');
-        titleSpan.className = 'format-btn-title';
-        titleSpan.textContent = fmt.title;
-        btn.appendChild(titleSpan);
-
-        if (fmt.subTitle) {
-          const subSpan = document.createElement('span');
-          subSpan.className = 'format-btn-sub';
-          subSpan.textContent = fmt.subTitle;
-          btn.appendChild(subSpan);
-        }
+        btn.textContent = fmt.title;
 
         let startX = 0, startY = 0, moved = false;
         btn.addEventListener('touchstart', (e) => {
@@ -3417,7 +3192,7 @@
       }
 
       isDownloading = true;
-      const allBtns = document.querySelectorAll('#formatGrid .format-btn, #streamFormatsList .format-chip-btn');
+      const allBtns = document.querySelectorAll('#formatGrid .format-btn');
       const prevDisabledState = new Map();
       allBtns.forEach((b) => {
         prevDisabledState.set(b, b.disabled);
@@ -3425,10 +3200,8 @@
       });
 
       clickedBtn.classList.add('downloading-now');
-      const titleEl = clickedBtn.querySelector('.format-btn-title');
-      const originalLabel = titleEl ? titleEl.textContent : clickedBtn.textContent;
-      if (titleEl) titleEl.textContent = 'Downloading...';
-      else clickedBtn.textContent = 'Downloading...';
+      const originalLabel = clickedBtn.textContent;
+      clickedBtn.textContent = 'Downloading...';
 
       const bar = document.getElementById('progressBar');
       const fill = document.getElementById('progressFill');
@@ -3480,7 +3253,7 @@
               currentPct = Math.max(currentPct, realPct);
               const mbLoaded = (received / (1024 * 1024)).toFixed(1);
               const mbTotal = (contentLength / (1024 * 1024)).toFixed(1);
-              setProgress(currentPct, `Receiving original stream (${mbLoaded} / ${mbTotal} MB)...`);
+              setProgress(currentPct, `Receiving stream (${mbLoaded} / ${mbTotal} MB)...`);
             } else {
               currentPct = Math.min(94, currentPct + 3);
               const mbLoaded = (received / (1024 * 1024)).toFixed(1);
@@ -3488,7 +3261,7 @@
             }
           }
 
-          setProgress(100, 'Saving original file to device...');
+          setProgress(100, 'Saving file to device...');
           const blob = new Blob(chunks, contentType ? { type: contentType } : undefined);
           const blobUrl = window.URL.createObjectURL(blob);
           const a = document.createElement('a');
@@ -3503,7 +3276,7 @@
           showToast('Download started!');
         } else {
           const blob = await response.blob();
-          setProgress(100, 'Saving original file to device...');
+          setProgress(100, 'Saving file to device...');
           const blobUrl = window.URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = blobUrl;
@@ -3546,8 +3319,7 @@
             b.disabled = Boolean(prevDisabledState.get(b));
           });
           clickedBtn.classList.remove('downloading-now');
-          if (titleEl) titleEl.textContent = originalLabel;
-          else clickedBtn.textContent = originalLabel;
+          clickedBtn.textContent = originalLabel;
           isDownloading = false;
         }, 850);
       }
