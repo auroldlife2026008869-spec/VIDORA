@@ -1,6 +1,6 @@
 const express = require('express');
-const path = require('path');
 const crypto = require('crypto');
+const { execFile } = require('child_process');
 const { Readable } = require('stream');
 
 const app = express();
@@ -9,7 +9,6 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json({ limit: '1mb' }));
 app.use(express.static(__dirname));
 
-// Short-lived secure token store so upstream CDN URLs & session cookies stay on backend
 const streamTokenStore = new Map();
 const TOKEN_TTL_MS = 30 * 60 * 1000;
 
@@ -27,26 +26,24 @@ const DESKTOP_UA =
 const MOBILE_UA =
   'com.zhiliaoapp.musically/2023501030 (Linux; U; Android 13; en_US; Pixel 7; Build/TD1A.220804.031; Cronet/58.0.2991.0)';
 
-const ALLOWED_CDN_HOSTS = [
-  'tiktokcdn.com',
-  'tiktokcdn-us.com',
-  'tiktokcdn-eu.com',
-  'tiktokv.com',
-  'tiktok.com',
-  'tikwm.com',
-  'byteoversea.com',
-  'ibytedtos.com',
-  'ibyteimg.com',
-  'muscdn.com',
-  'akamaized.net'
-];
-
-function isAllowedCdnUrl(rawUrl) {
+function isSafeExternalUrl(rawUrl) {
   try {
     const parsed = new URL(rawUrl);
     if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
     const host = parsed.hostname.toLowerCase();
-    return ALLOWED_CDN_HOSTS.some((domain) => host === domain || host.endsWith('.' + domain));
+    if (
+      host === 'localhost' ||
+      host === '0.0.0.0' ||
+      host === '::1' ||
+      host.startsWith('127.') ||
+      host.startsWith('10.') ||
+      host.startsWith('192.168.') ||
+      host.startsWith('169.254.') ||
+      /^172\.(1[6-9]|2\d|3[0-1])\./.test(host)
+    ) {
+      return false;
+    }
+    return true;
   } catch {
     return false;
   }
@@ -70,10 +67,7 @@ function isValidTikTokUrl(rawUrl) {
 
 function issueDownloadToken(data) {
   const token = crypto.randomBytes(18).toString('hex');
-  streamTokenStore.set(token, {
-    ...data,
-    createdAt: Date.now()
-  });
+  streamTokenStore.set(token, { ...data, createdAt: Date.now() });
   return token;
 }
 
@@ -82,17 +76,13 @@ function mergeCookies(jar, setCookieHeaders) {
   for (const raw of setCookieHeaders) {
     const part = String(raw || '').split(';')[0].trim();
     const eqIdx = part.indexOf('=');
-    if (eqIdx > 0) {
-      jar.set(part.slice(0, eqIdx).trim(), part.slice(eqIdx + 1).trim());
-    }
+    if (eqIdx > 0) jar.set(part.slice(0, eqIdx).trim(), part.slice(eqIdx + 1).trim());
   }
 }
 
 function cookieHeaderFromJar(jar) {
   if (!jar || jar.size === 0) return '';
-  return Array.from(jar.entries())
-    .map(([k, v]) => `${k}=${v}`)
-    .join('; ');
+  return Array.from(jar.entries()).map(([k, v]) => `${k}=${v}`).join('; ');
 }
 
 async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
@@ -105,7 +95,6 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
   }
 }
 
-// Resolve short links (vm.tiktok.com / vt.tiktok.com) and collect cookies
 async function resolveCanonicalTikTokUrl(inputUrl, cookieJar) {
   let current = inputUrl.trim();
   for (let hop = 0; hop < 5; hop++) {
@@ -149,16 +138,13 @@ function extractVideoId(urlStr) {
 
 /* ============================================================================
    PURE JS ISO-BMFF (MP4) HEADER PARSER
-   Extracts real width, height, fps, timescale, duration, and codec from MP4 bytes
    ============================================================================ */
 function readAscii(buf, offset, len) {
   return buf.toString('ascii', offset, offset + len);
 }
 
 function readUInt64AsNumber(buf, offset) {
-  const hi = buf.readUInt32BE(offset);
-  const lo = buf.readUInt32BE(offset + 4);
-  return hi * 4294967296 + lo;
+  return buf.readUInt32BE(offset) * 4294967296 + buf.readUInt32BE(offset + 4);
 }
 
 function parseBoxes(buf, start, end) {
@@ -204,20 +190,12 @@ function findBoxesRecursive(buf, start, end, targetType, out = []) {
 }
 
 function parseMp4MetadataFromBuffer(buf) {
-  const result = {
-    width: 0,
-    height: 0,
-    fps: 0,
-    durationSec: 0,
-    codec: ''
-  };
-
+  const result = { width: 0, height: 0, fps: 0, durationSec: 0, codec: '' };
   if (!buf || buf.length < 16) return result;
   const topBoxes = parseBoxes(buf, 0, buf.length);
   const moovBox = topBoxes.find((b) => b.type === 'moov' && b.complete);
   if (!moovBox) return result;
 
-  // Movie duration from mvhd
   const mvhdBoxes = findBoxesRecursive(buf, moovBox.payloadStart, moovBox.end, 'mvhd');
   if (mvhdBoxes.length) {
     const p = mvhdBoxes[0].payloadStart;
@@ -235,20 +213,14 @@ function parseMp4MetadataFromBuffer(buf) {
     }
   }
 
-  // Inspect each track, locate the video ('vide') track
   const trakBoxes = findBoxesRecursive(buf, moovBox.payloadStart, moovBox.end, 'trak');
   for (const trak of trakBoxes) {
     const hdlrBoxes = findBoxesRecursive(buf, trak.payloadStart, trak.end, 'hdlr');
-    let isVideoTrack = false;
-    for (const h of hdlrBoxes) {
-      if (h.payloadStart + 12 <= h.end && readAscii(buf, h.payloadStart + 8, 4) === 'vide') {
-        isVideoTrack = true;
-        break;
-      }
-    }
+    const isVideoTrack = hdlrBoxes.some(
+      (h) => h.payloadStart + 12 <= h.end && readAscii(buf, h.payloadStart + 8, 4) === 'vide'
+    );
     if (!isVideoTrack) continue;
 
-    // 1) Display width & height from tkhd
     const tkhdBoxes = findBoxesRecursive(buf, trak.payloadStart, trak.end, 'tkhd');
     if (tkhdBoxes.length) {
       const p = tkhdBoxes[0].payloadStart;
@@ -264,29 +236,26 @@ function parseMp4MetadataFromBuffer(buf) {
       }
     }
 
-    // 2) Coded width, height & codec from stsd
     const stsdBoxes = findBoxesRecursive(buf, trak.payloadStart, trak.end, 'stsd');
-    if (stsdBoxes.length) {
+    if (stsdBoxes.length && stsdBoxes[0].payloadStart + 44 <= stsdBoxes[0].end) {
       const p = stsdBoxes[0].payloadStart;
-      if (p + 44 <= stsdBoxes[0].end) {
-        const entryType = readAscii(buf, p + 12, 4);
-        const rawCodec = entryType.toLowerCase();
-        if (rawCodec.startsWith('avc')) result.codec = 'h264';
-        else if (rawCodec.startsWith('hvc') || rawCodec.startsWith('hev')) result.codec = 'h265';
-        else if (rawCodec.startsWith('vp09')) result.codec = 'vp9';
-        else if (rawCodec.startsWith('av01')) result.codec = 'av1';
-        else result.codec = rawCodec;
+      const rawCodec = readAscii(buf, p + 12, 4).toLowerCase();
+      if (rawCodec.startsWith('avc')) result.codec = 'h264';
+      else if (rawCodec.startsWith('hvc') || rawCodec.startsWith('hev')) result.codec = 'h265';
+      else if (rawCodec.startsWith('vp09')) result.codec = 'vp9';
+      else if (rawCodec.startsWith('av01')) result.codec = 'av1';
+      else result.codec = rawCodec;
 
-        const codedW = buf.readUInt16BE(p + 8 + 32);
-        const codedH = buf.readUInt16BE(p + 8 + 34);
-        if ((result.width === 0 || result.height === 0) && codedW > 0 && codedH > 0) {
+      if (!result.width || !result.height) {
+        const codedW = buf.readUInt16BE(p + 40);
+        const codedH = buf.readUInt16BE(p + 42);
+        if (codedW > 0 && codedH > 0) {
           result.width = codedW;
           result.height = codedH;
         }
       }
     }
 
-    // 3) Timescale from mdhd + frame timing from stts -> exact FPS
     let mediaTimescale = 0;
     const mdhdBoxes = findBoxesRecursive(buf, trak.payloadStart, trak.end, 'mdhd');
     if (mdhdBoxes.length) {
@@ -295,40 +264,31 @@ function parseMp4MetadataFromBuffer(buf) {
       if (version === 0 && p + 20 <= mdhdBoxes[0].end) {
         mediaTimescale = buf.readUInt32BE(p + 12);
         const dur = buf.readUInt32BE(p + 16);
-        if (!result.durationSec && mediaTimescale > 0 && dur > 0) {
-          result.durationSec = dur / mediaTimescale;
-        }
+        if (!result.durationSec && mediaTimescale > 0 && dur > 0) result.durationSec = dur / mediaTimescale;
       } else if (version === 1 && p + 32 <= mdhdBoxes[0].end) {
         mediaTimescale = buf.readUInt32BE(p + 20);
         const dur = readUInt64AsNumber(buf, p + 24);
-        if (!result.durationSec && mediaTimescale > 0 && dur > 0) {
-          result.durationSec = dur / mediaTimescale;
-        }
+        if (!result.durationSec && mediaTimescale > 0 && dur > 0) result.durationSec = dur / mediaTimescale;
       }
     }
 
     const sttsBoxes = findBoxesRecursive(buf, trak.payloadStart, trak.end, 'stts');
-    if (sttsBoxes.length && mediaTimescale > 0) {
+    if (sttsBoxes.length && mediaTimescale > 0 && sttsBoxes[0].payloadStart + 8 <= sttsBoxes[0].end) {
       const p = sttsBoxes[0].payloadStart;
-      if (p + 8 <= sttsBoxes[0].end) {
-        const entryCount = buf.readUInt32BE(p + 4);
-        let totalSamples = 0;
-        let totalTicks = 0;
-        let entryPos = p + 8;
-        const maxEntries = Math.min(entryCount, 4096);
-        for (let i = 0; i < maxEntries && entryPos + 8 <= sttsBoxes[0].end; i++) {
-          const count = buf.readUInt32BE(entryPos);
-          const delta = buf.readUInt32BE(entryPos + 4);
-          totalSamples += count;
-          totalTicks += count * delta;
-          entryPos += 8;
-        }
-        if (totalSamples > 0 && totalTicks > 0) {
-          const rawFps = (totalSamples * mediaTimescale) / totalTicks;
-          if (rawFps > 1 && rawFps <= 240) {
-            result.fps = Math.round(rawFps * 100) / 100;
-          }
-        }
+      const entryCount = Math.min(buf.readUInt32BE(p + 4), 4096);
+      let totalSamples = 0;
+      let totalTicks = 0;
+      let entryPos = p + 8;
+      for (let i = 0; i < entryCount && entryPos + 8 <= sttsBoxes[0].end; i++) {
+        const count = buf.readUInt32BE(entryPos);
+        const delta = buf.readUInt32BE(entryPos + 4);
+        totalSamples += count;
+        totalTicks += count * delta;
+        entryPos += 8;
+      }
+      if (totalSamples > 0 && totalTicks > 0) {
+        const rawFps = (totalSamples * mediaTimescale) / totalTicks;
+        if (rawFps > 1 && rawFps <= 240) result.fps = Math.round(rawFps * 100) / 100;
       }
     }
     break;
@@ -357,42 +317,33 @@ async function probeMp4Stream(url, headers = {}, fallbackDuration = 0) {
     reachable: false
   };
 
-  if (!url || !isAllowedCdnUrl(url)) return info;
+  if (!url || !isSafeExternalUrl(url)) return info;
 
   try {
-    // Request first 256 KB (handles faststart MP4s and returns Content-Range total size)
     const headChunkRes = await fetchWithTimeout(
       url,
       {
         method: 'GET',
-        headers: {
-          'User-Agent': DESKTOP_UA,
-          Range: 'bytes=0-262143',
-          ...headers
-        }
+        headers: { 'User-Agent': DESKTOP_UA, Range: 'bytes=0-262143', ...headers }
       },
       9000
     );
 
-    if (!headChunkRes.ok && headChunkRes.status !== 206) {
-      return info;
-    }
+    if (!headChunkRes.ok && headChunkRes.status !== 206) return info;
 
     info.reachable = true;
     info.mimeType = headChunkRes.headers.get('content-type') || 'video/mp4';
 
     const contentRange = headChunkRes.headers.get('content-range');
     const contentLength = Number(headChunkRes.headers.get('content-length')) || 0;
-    info.fileSize = parseTotalSizeFromContentRange(contentRange) || (headChunkRes.status === 200 ? contentLength : 0);
+    info.fileSize =
+      parseTotalSizeFromContentRange(contentRange) || (headChunkRes.status === 200 ? contentLength : 0);
 
     const headBuf = Buffer.from(await headChunkRes.arrayBuffer());
-    if (!info.fileSize && headChunkRes.status === 200) {
-      info.fileSize = headBuf.length;
-    }
+    if (!info.fileSize && headChunkRes.status === 200) info.fileSize = headBuf.length;
 
     let parsed = parseMp4MetadataFromBuffer(headBuf);
 
-    // If moov atom wasn't in the first 256 KB and total file size is known, probe the tail 384 KB
     if ((!parsed.width || !parsed.height) && info.fileSize > headBuf.length) {
       const tailStart = Math.max(0, info.fileSize - 393216);
       const tailRes = await fetchWithTimeout(
@@ -410,14 +361,10 @@ async function probeMp4Stream(url, headers = {}, fallbackDuration = 0) {
 
       if (tailRes.ok || tailRes.status === 206) {
         const tailBuf = Buffer.from(await tailRes.arrayBuffer());
-        // Locate 'moov' signature inside tail buffer if tailStart landed mid-mdat
         const moovIdx = tailBuf.indexOf(Buffer.from('moov'));
         if (moovIdx >= 4) {
-          const moovSlice = tailBuf.subarray(moovIdx - 4);
-          const tailParsed = parseMp4MetadataFromBuffer(moovSlice);
-          if (tailParsed.width && tailParsed.height) {
-            parsed = tailParsed;
-          }
+          const tailParsed = parseMp4MetadataFromBuffer(tailBuf.subarray(moovIdx - 4));
+          if (tailParsed.width && tailParsed.height) parsed = tailParsed;
         }
       }
     }
@@ -427,19 +374,95 @@ async function probeMp4Stream(url, headers = {}, fallbackDuration = 0) {
     info.fps = parsed.fps || 0;
     info.codec = parsed.codec || '';
     if (parsed.durationSec > 0) info.durationSec = parsed.durationSec;
-
     if (info.fileSize > 0 && info.durationSec > 0) {
       info.bitrate = Math.round((info.fileSize * 8) / info.durationSec);
     }
-  } catch {
-    // Graceful degradation: leave unprobed fields as 0
-  }
+  } catch {}
 
   return info;
 }
 
 /* ============================================================================
-   PROVIDER 1: TIKTOK WEB REHYDRATION (__UNIVERSAL_DATA_FOR_REHYDRATION__)
+   PROVIDER 0: YT-DLP EXTRACTOR (Full TikTok Rendition Ladder: 1080p/2K/4K/60fps)
+   ============================================================================ */
+function extractFromYtDlp(inputUrl) {
+  return new Promise((resolve) => {
+    execFile(
+      'yt-dlp',
+      ['--dump-single-json', '--no-warnings', '--no-playlist', '--socket-timeout', '10', inputUrl],
+      { timeout: 14000, maxBuffer: 10 * 1024 * 1024 },
+      (err, stdout) => {
+        if (err || !stdout) return resolve({ meta: null, candidates: [] });
+        try {
+          const d = JSON.parse(stdout);
+          const durationSec = Number(d.duration) || 0;
+          const formats = Array.isArray(d.formats) ? d.formats : [];
+          const candidates = [];
+
+          for (const f of formats) {
+            if (!f.url || !f.vcodec || f.vcodec === 'none') continue;
+            // Must include audio+video (muxed) and must NOT be watermarked
+            if (f.acodec === 'none') continue;
+            const fid = String(f.format_id || '').toLowerCase();
+            const fnote = String(f.format_note || '').toLowerCase();
+            if (fid === 'download' || fnote.includes('watermark')) continue;
+
+            const rawCodec = String(f.vcodec || '').toLowerCase();
+            const codec =
+              rawCodec.includes('hev') || rawCodec.includes('hvc') || rawCodec.includes('bytevc1')
+                ? 'h265'
+                : 'h264';
+
+            const headers = { ...(f.http_headers || {}) };
+            if (f.cookies) headers.Cookie = f.cookies;
+
+            candidates.push({
+              url: f.url,
+              headers,
+              source: 'ytdlp',
+              tierHint: 'variant',
+              gearName: f.format_id || '',
+              qualityType: 0,
+              width: Number(f.width) || 0,
+              height: Number(f.height) || 0,
+              bitrate: f.tbr ? Math.round(Number(f.tbr) * 1000) : f.vbr ? Math.round(Number(f.vbr) * 1000) : 0,
+              fps: Number(f.fps) || 0,
+              fileSize: Number(f.filesize || f.filesize_approx) || 0,
+              codec,
+              durationSec
+            });
+          }
+
+          const audioFmt = formats.find((f) => f.url && (!f.vcodec || f.vcodec === 'none') && f.acodec && f.acodec !== 'none');
+
+          resolve({
+            meta: {
+              id: String(d.id || 'tiktok'),
+              title: d.description || d.title || 'TikTok Video',
+              cover: d.thumbnail || '',
+              durationSec,
+              playCount: Number(d.view_count) || 0,
+              diggCount: Number(d.like_count) || 0,
+              author: {
+                uniqueId: d.uploader_id || d.uploader || 'creator',
+                nickname: d.creator || d.uploader || 'creator',
+                avatar: ''
+              },
+              audioUrl: audioFmt?.url || '',
+              audioHeaders: audioFmt?.http_headers || {}
+            },
+            candidates
+          });
+        } catch {
+          resolve({ meta: null, candidates: [] });
+        }
+      }
+    );
+  });
+}
+
+/* ============================================================================
+   PROVIDER 1: TIKTOK WEB REHYDRATION
    ============================================================================ */
 async function extractFromTikTokWeb(canonicalUrl, html, cookieJar) {
   const candidates = [];
@@ -473,7 +496,6 @@ async function extractFromTikTokWeb(canonicalUrl, html, cookieJar) {
 
   let item = html ? parseJsonIsland(html) : null;
 
-  // Fallback to @i/video/<id> template if initial HTML lacked itemStruct
   if (!item) {
     const vid = extractVideoId(canonicalUrl);
     if (vid) {
@@ -492,15 +514,12 @@ async function extractFromTikTokWeb(canonicalUrl, html, cookieJar) {
         if (typeof fallbackRes.headers.getSetCookie === 'function') {
           mergeCookies(cookieJar, fallbackRes.headers.getSetCookie());
         }
-        if (fallbackRes.ok) {
-          item = parseJsonIsland(await fallbackRes.text());
-        }
+        if (fallbackRes.ok) item = parseJsonIsland(await fallbackRes.text());
       } catch {}
     }
   }
 
   if (!item) return { meta: null, candidates: [], isSlideshow: false };
-
   if (item.imagePost && Array.isArray(item.imagePost.images) && item.imagePost.images.length > 0 && !item.video?.playAddr) {
     return { meta: null, candidates: [], isSlideshow: true };
   }
@@ -553,7 +572,6 @@ async function extractFromTikTokWeb(canonicalUrl, html, cookieJar) {
     });
   }
 
-  // Also include main playAddr if present (never downloadAddr which is watermarked)
   const mainUrl =
     video.PlayAddrStruct?.UrlList?.find((u) => typeof u === 'string' && u.startsWith('http')) ||
     (typeof video.playAddr === 'string' && video.playAddr.startsWith('http') ? video.playAddr : '');
@@ -580,7 +598,7 @@ async function extractFromTikTokWeb(canonicalUrl, html, cookieJar) {
 }
 
 /* ============================================================================
-   PROVIDER 2: TIKTOK MOBILE FEED API (bit_rate[] ladder)
+   PROVIDER 2: TIKTOK MOBILE FEED API
    ============================================================================ */
 async function extractFromMobileFeed(videoId) {
   if (!videoId) return { meta: null, candidates: [] };
@@ -590,12 +608,7 @@ async function extractFromMobileFeed(videoId) {
   try {
     const res = await fetchWithTimeout(
       `https://api16-normal-c-useast1a.tiktokv.com/aweme/v1/feed/?aweme_id=${encodeURIComponent(videoId)}`,
-      {
-        headers: {
-          'User-Agent': MOBILE_UA,
-          Accept: 'application/json'
-        }
-      },
+      { headers: { 'User-Agent': MOBILE_UA, Accept: 'application/json' } },
       7500
     );
 
@@ -667,15 +680,13 @@ async function extractFromMobileFeed(videoId) {
         durationSec
       });
     }
-  } catch {
-    // Graceful fallback if feed API throttles
-  }
+  } catch {}
 
   return { meta, candidates };
 }
 
 /* ============================================================================
-   PROVIDER 3: TIKWM API (with mandatory hd=1 parameter + strict verification)
+   PROVIDER 3: TIKWM API (hd=1)
    ============================================================================ */
 async function extractFromTikWM(inputUrl) {
   const candidates = [];
@@ -690,17 +701,12 @@ async function extractFromTikWM(inputUrl) {
         'Content-Type': 'application/x-www-form-urlencoded',
         'User-Agent': DESKTOP_UA
       },
-      body: new URLSearchParams({
-        url: inputUrl,
-        hd: '1'
-      }).toString()
+      body: new URLSearchParams({ url: inputUrl, hd: '1' }).toString()
     },
     10000
   );
 
-  if (!res.ok) {
-    throw new Error(`Media provider returned HTTP ${res.status}`);
-  }
+  if (!res.ok) throw new Error(`Media provider returned HTTP ${res.status}`);
 
   const json = await res.json();
   if (json.code !== 0 || !json.data) {
@@ -708,9 +714,7 @@ async function extractFromTikWM(inputUrl) {
   }
 
   const d = json.data;
-  if (Array.isArray(d.images) && d.images.length > 0 && !d.play && !d.hdplay) {
-    isSlideshow = true;
-  }
+  if (Array.isArray(d.images) && d.images.length > 0 && !d.play && !d.hdplay) isSlideshow = true;
 
   const durationSec = Number(d.duration) || 0;
   meta = {
@@ -770,7 +774,7 @@ async function extractFromTikWM(inputUrl) {
 }
 
 /* ============================================================================
-   METADATA PROBING + QUALITY VALIDATION & SELECTION
+   QUALITY VALIDATION & DEDUPLICATION
    ============================================================================ */
 function buildResolutionTierLabel(width, height) {
   const shortSide = width > 0 && height > 0 ? Math.min(width, height) : 0;
@@ -785,7 +789,6 @@ function buildResolutionTierLabel(width, height) {
 function qualityScore(v) {
   const shortSide = v.width > 0 && v.height > 0 ? Math.min(v.width, v.height) : 0;
   const area = v.width * v.height;
-  // Prioritize verified resolution tier, then pixel area, bitrate, fps, file size
   return [shortSide, area, v.bitrate || 0, v.fps || 0, v.fileSize || 0];
 }
 
@@ -806,7 +809,6 @@ function deduplicateVariants(variants) {
       byUrl.set(v.url, v);
     } else {
       const existing = byUrl.get(v.url);
-      // Merge richer metadata if same URL appeared twice
       byUrl.set(v.url, {
         ...existing,
         width: existing.width || v.width,
@@ -819,7 +821,6 @@ function deduplicateVariants(variants) {
     }
   }
 
-  // Deduplicate identical streams hosted on different CDN edges (same WxH + exact byte size + bitrate)
   const unique = [];
   const sigSet = new Set();
   for (const v of byUrl.values()) {
@@ -840,7 +841,6 @@ function isGenuinelyBetterThanStandard(hdCandidate, stdStream) {
   const hdShort = hdCandidate.width > 0 && hdCandidate.height > 0 ? Math.min(hdCandidate.width, hdCandidate.height) : 0;
   const stdShort = stdStream.width > 0 && stdStream.height > 0 ? Math.min(stdStream.width, stdStream.height) : 0;
 
-  // Reject identical byte size & identical resolution
   if (
     hdShort > 0 &&
     stdShort > 0 &&
@@ -853,12 +853,8 @@ function isGenuinelyBetterThanStandard(hdCandidate, stdStream) {
     return false;
   }
 
-  // Case 1: Higher verified resolution (e.g., 1080p > 576p, 1080p > 720p, 1440p > 1080p, 2160p > 1080p)
-  if (hdShort > 0 && stdShort > 0 && hdShort > stdShort && hdShort >= 720) {
-    return true;
-  }
+  if (hdShort > 0 && stdShort > 0 && hdShort > stdShort && hdShort >= 720) return true;
 
-  // Case 2: Same HD resolution (>=720p), genuinely higher bitrate or significantly larger source file (>15%)
   if (hdShort >= 720 && hdShort === stdShort) {
     const bitrateBetter =
       hdCandidate.bitrate > 0 && stdStream.bitrate > 0 && hdCandidate.bitrate >= stdStream.bitrate * 1.15;
@@ -866,12 +862,9 @@ function isGenuinelyBetterThanStandard(hdCandidate, stdStream) {
       hdCandidate.fileSize > 0 && stdStream.fileSize > 0 && hdCandidate.fileSize >= stdStream.fileSize * 1.15;
     const fpsBetter =
       hdCandidate.fps > 0 && stdStream.fps > 0 && hdCandidate.fps >= stdStream.fps + 10 && hdCandidate.fileSize >= stdStream.fileSize;
-    if (bitrateBetter || sizeBetter || fpsBetter) {
-      return true;
-    }
+    if (bitrateBetter || sizeBetter || fpsBetter) return true;
   }
 
-  // Case 3: Resolution could not be read on one side, verify significant real file size advantage at >=720p
   if ((hdShort === 0 || stdShort === 0) && hdCandidate.fileSize > 0 && stdStream.fileSize > 0) {
     if (hdShort > 0 && hdShort < 720) return false;
     return hdCandidate.fileSize >= stdStream.fileSize * 1.2;
@@ -894,18 +887,25 @@ app.post('/api/extract', async (req, res) => {
     }));
     const videoId = extractVideoId(finalUrl) || extractVideoId(inputUrl);
 
-    // Query all supported providers concurrently
-    const [webSettled, feedSettled, tikwmSettled] = await Promise.allSettled([
+    const [ytdlpSettled, webSettled, feedSettled, tikwmSettled] = await Promise.allSettled([
+      extractFromYtDlp(finalUrl),
       extractFromTikTokWeb(finalUrl, html, cookieJar),
       extractFromMobileFeed(videoId),
       extractFromTikWM(finalUrl)
     ]);
 
+    const ytdlpRes = ytdlpSettled.status === 'fulfilled' ? ytdlpSettled.value : { meta: null, candidates: [] };
     const webRes = webSettled.status === 'fulfilled' ? webSettled.value : { meta: null, candidates: [], isSlideshow: false };
     const feedRes = feedSettled.status === 'fulfilled' ? feedSettled.value : { meta: null, candidates: [] };
     const tikwmRes = tikwmSettled.status === 'fulfilled' ? tikwmSettled.value : { meta: null, candidates: [], isSlideshow: false };
 
-    if ((webRes.isSlideshow || tikwmRes.isSlideshow) && !webRes.candidates.length && !feedRes.candidates.length && !tikwmRes.candidates.length) {
+    const totalCandidatesCount =
+      ytdlpRes.candidates.length +
+      webRes.candidates.length +
+      feedRes.candidates.length +
+      tikwmRes.candidates.length;
+
+    if ((webRes.isSlideshow || tikwmRes.isSlideshow) && totalCandidatesCount === 0) {
       return res.status(422).json({
         ok: false,
         error: 'This post is a photo slideshow without a video stream.'
@@ -913,20 +913,21 @@ app.post('/api/extract', async (req, res) => {
     }
 
     const mergedMeta = {
-      id: webRes.meta?.id || tikwmRes.meta?.id || feedRes.meta?.id || videoId || 'tiktok',
-      title: webRes.meta?.title || tikwmRes.meta?.title || feedRes.meta?.title || 'TikTok Video',
-      cover: webRes.meta?.cover || tikwmRes.meta?.cover || feedRes.meta?.cover || '',
-      durationSec: webRes.meta?.durationSec || tikwmRes.meta?.durationSec || feedRes.meta?.durationSec || 0,
-      playCount: webRes.meta?.playCount || tikwmRes.meta?.playCount || feedRes.meta?.playCount || 0,
-      diggCount: webRes.meta?.diggCount || tikwmRes.meta?.diggCount || feedRes.meta?.diggCount || 0,
+      id: webRes.meta?.id || tikwmRes.meta?.id || ytdlpRes.meta?.id || feedRes.meta?.id || videoId || 'tiktok',
+      title: webRes.meta?.title || tikwmRes.meta?.title || ytdlpRes.meta?.title || feedRes.meta?.title || 'TikTok Video',
+      cover: webRes.meta?.cover || tikwmRes.meta?.cover || ytdlpRes.meta?.cover || feedRes.meta?.cover || '',
+      durationSec: webRes.meta?.durationSec || tikwmRes.meta?.durationSec || ytdlpRes.meta?.durationSec || feedRes.meta?.durationSec || 0,
+      playCount: webRes.meta?.playCount || tikwmRes.meta?.playCount || ytdlpRes.meta?.playCount || feedRes.meta?.playCount || 0,
+      diggCount: webRes.meta?.diggCount || tikwmRes.meta?.diggCount || ytdlpRes.meta?.diggCount || feedRes.meta?.diggCount || 0,
       author: {
-        uniqueId: webRes.meta?.author?.uniqueId || tikwmRes.meta?.author?.uniqueId || feedRes.meta?.author?.uniqueId || 'creator',
-        nickname: webRes.meta?.author?.nickname || tikwmRes.meta?.author?.nickname || feedRes.meta?.author?.nickname || 'creator',
+        uniqueId: webRes.meta?.author?.uniqueId || tikwmRes.meta?.author?.uniqueId || ytdlpRes.meta?.author?.uniqueId || feedRes.meta?.author?.uniqueId || 'creator',
+        nickname: webRes.meta?.author?.nickname || tikwmRes.meta?.author?.nickname || ytdlpRes.meta?.author?.nickname || feedRes.meta?.author?.nickname || 'creator',
         avatar: webRes.meta?.author?.avatar || tikwmRes.meta?.author?.avatar || feedRes.meta?.author?.avatar || ''
       }
     };
 
     const rawCandidates = [
+      ...ytdlpRes.candidates,
       ...webRes.candidates,
       ...feedRes.candidates,
       ...tikwmRes.candidates
@@ -940,7 +941,6 @@ app.post('/api/extract', async (req, res) => {
       return res.status(404).json({ ok: false, error: errMsg });
     }
 
-    // Probe real MP4 metadata (width, height, fps, bitrate, fileSize, codec) on every candidate
     const probedCandidates = await Promise.all(
       rawCandidates.map(async (c) => {
         const probed = await probeMp4Stream(c.url, c.headers, c.durationSec || mergedMeta.durationSec);
@@ -981,18 +981,13 @@ app.post('/api/extract', async (req, res) => {
       });
     }
 
-    // Sort highest verified quality -> lowest
     const sortedBestFirst = [...uniqueVariants].sort((a, b) => compareScores(b, a));
 
-    // Preserve Standard ("No Watermark") original stream without reducing quality:
-    // Prefer TikWM's original standard clean stream (`tikwm-standard`), or the standard clean rendition (~540p-720p)
     let standardStream =
       uniqueVariants.find((v) => v.source === 'tikwm-standard') ||
       uniqueVariants.find((v) => v.tierHint === 'standard') ||
       sortedBestFirst[sortedBestFirst.length - 1];
 
-    // If there are multiple streams and `standardStream` happens to be the single highest 1080p+/2K/4K stream
-    // ONLY because tikwm-standard wasn't present, pick the standard 540p/720p stream if one exists so HD and Standard remain distinct
     if (
       sortedBestFirst.length > 1 &&
       standardStream.url === sortedBestFirst[0].url &&
@@ -1008,12 +1003,12 @@ app.post('/api/extract', async (req, res) => {
     const hdAvailable = isGenuinelyBetterThanStandard(bestCandidate, standardStream);
     const hdStream = hdAvailable ? bestCandidate : null;
 
-    // Probe audio track metadata & extension accurately
     const audioSource = [
       { url: webRes.meta?.audioUrl, headers: webRes.meta?.audioHeaders || {} },
       { url: tikwmRes.meta?.audioUrl, headers: {} },
+      { url: ytdlpRes.meta?.audioUrl, headers: ytdlpRes.meta?.audioHeaders || {} },
       { url: feedRes.meta?.audioUrl, headers: {} }
-    ].find((a) => a.url && isAllowedCdnUrl(a.url));
+    ].find((a) => a.url && isSafeExternalUrl(a.url));
 
     let audioInfo = null;
     if (audioSource) {
@@ -1120,7 +1115,7 @@ app.get('/api/download', async (req, res) => {
   const token = String(req.query.token || '');
   const entry = streamTokenStore.get(token);
 
-  if (!entry || !isAllowedCdnUrl(entry.url)) {
+  if (!entry || !isSafeExternalUrl(entry.url)) {
     return res.status(404).json({ ok: false, error: 'Download session expired. Please fetch the video again.' });
   }
 
@@ -1129,9 +1124,7 @@ app.get('/api/download', async (req, res) => {
       'User-Agent': DESKTOP_UA,
       ...(entry.headers || {})
     };
-    if (req.headers.range) {
-      upstreamHeaders.Range = req.headers.range;
-    }
+    if (req.headers.range) upstreamHeaders.Range = req.headers.range;
 
     const upstream = await fetchWithTimeout(entry.url, { headers: upstreamHeaders }, 25000);
     if (!upstream.ok && upstream.status !== 206) {
@@ -1164,14 +1157,10 @@ app.get('/api/download', async (req, res) => {
       if (!res.headersSent) res.status(502);
       res.end();
     });
-    res.on('close', () => {
-      nodeStream.destroy();
-    });
+    res.on('close', () => nodeStream.destroy());
     nodeStream.pipe(res);
-  } catch (err) {
-    if (!res.headersSent) {
-      return res.status(502).json({ ok: false, error: 'Failed to stream media file.' });
-    }
+  } catch {
+    if (!res.headersSent) return res.status(502).json({ ok: false, error: 'Failed to stream media file.' });
     res.end();
   }
 });
